@@ -1,0 +1,3871 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Game Kéo Co Trắc Nghiệm Toán</title>
+
+<!-- MathJax 3 -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+  svg: { fontCache: 'global' },
+  startup: { typeset: false }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<!-- SheetJS (Excel .xlsx) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- QRCode.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- PeerJS (Serverless Host <-> Phone over GitHub Pages) -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+<style>
+  :root {
+    --font-size: 20px;
+    --img-scale: 1.0;
+    --img-h: 168px;
+    --sol-font-size: 20px;
+    --sol-img-scale: 1.0;
+    --sol-img-h: 168px;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    background: #F1F5F9;
+  }
+  button {
+    font-family: inherit;
+  }
+  .hidden { display: none !important; }
+
+  /* =====================================================================
+     SCREEN 1: SETUP PAGE
+     ===================================================================== */
+  #setupPage {
+    width: 100%;
+    height: 100vh;
+    background: #F1F5F9;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 28px 18px;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .setup-header {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1E3A8A;
+    margin: 0;
+  }
+  .setup-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    border: 1px solid #CBD5E1;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+  .setup-card.roster-card {
+    border: 1.5px solid #93C5FD;
+  }
+  .setup-label {
+    font-weight: 700;
+    color: #334155;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .setup-input {
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0F172A;
+    outline: none;
+  }
+  .setup-input:focus {
+    border-color: #3B82F6;
+    background: #FFFFFF;
+  }
+  .setup-input.team-in { width: 150px; }
+  .setup-input.num-in { width: 82px; text-align: center; }
+  .setup-suffix {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-left: -6px;
+  }
+  .btn-primary-sm {
+    background: #2563EB;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 15px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary-sm:hover { background: #1D4ED8; }
+  .btn-outline-sm {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 700;
+    font-size: 13px;
+    border: 1.5px solid #60A5FA;
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-outline-sm:hover { background: #DBEAFE; }
+  .btn-teal-sm {
+    background: #0D9488;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  .btn-teal-sm:hover { background: #0F766E; }
+  .btn-gray-sm {
+    background: #F1F5F9;
+    color: #334155;
+    font-weight: 700;
+    font-size: 13px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 7px 11px;
+    cursor: pointer;
+  }
+  .btn-gray-sm:hover { background: #E2E8F0; }
+
+  .chk-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #1E3A8A;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chk-wrap input {
+    width: 17px;
+    height: 17px;
+    accent-color: #2563EB;
+    cursor: pointer;
+  }
+  #lblRosterStatus {
+    font-size: 13px;
+    font-weight: 700;
+    color: #64748B;
+    margin-left: auto;
+  }
+  #latexEditor {
+    flex: 1;
+    min-height: 220px;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #0F172A;
+    resize: none;
+    outline: none;
+  }
+  #latexEditor:focus { border-color: #3B82F6; }
+  .setup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #lblQCount {
+    font-size: 15px;
+    font-weight: 700;
+    color: #475569;
+  }
+  #btnStartGame {
+    min-width: 250px;
+    height: 52px;
+    border: none;
+    border-radius: 26px;
+    background: linear-gradient(180deg, #22C55E 0%, #15803D 100%);
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+    transition: transform 0.1s, filter 0.15s;
+  }
+  #btnStartGame:hover:not(:disabled) { background: #16A34A; filter: brightness(1.04); }
+  #btnStartGame:active:not(:disabled) { transform: scale(0.98); }
+  #btnStartGame:disabled { opacity: 0.7; cursor: wait; }
+
+  /* =====================================================================
+     SCREEN 2: GAME ARENA PAGE
+     ===================================================================== */
+  #gamePage {
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(180deg, #E0F2FE 0%, #F8FBFF 55%, #DBEAFE 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* TopHeaderBar (60px) */
+  .top-header-bar {
+    height: 60px;
+    flex-shrink: 0;
+    position: relative;
+    background: linear-gradient(90deg, #0284C7 0%, #1D4ED8 35%, #1E40AF 70%, #0369A1 100%);
+    border-bottom: 3px solid #38BDF8;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .header-stripe {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 42px;
+    background: rgba(255, 255, 255, 0.095);
+    transform: skewX(-25deg);
+    pointer-events: none;
+  }
+  .header-stripe.s1 { left: 130px; }
+  .header-stripe.s2 { left: 280px; }
+  .header-stripe.s3 { right: 320px; }
+  .header-stripe.s4 { right: 165px; }
+
+  .hdr-btn {
+    position: relative;
+    z-index: 2;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 11px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hdr-btn:hover { background: rgba(255, 255, 255, 0.25); }
+  .hdr-progress {
+    position: relative;
+    z-index: 2;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #1E3A8A 0%, #0F172A 100%);
+    color: #FFFFFF;
+    border: 1.5px solid #38BDF8;
+    border-radius: 11px;
+    padding: 0 16px;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hdr-spacer { flex: 1; }
+  .hdr-timer {
+    position: relative;
+    z-index: 2;
+    width: 166px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+    color: #1E3A8A;
+    border: 2px solid #FFFFFF;
+    border-radius: 21px;
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.36);
+    white-space: nowrap;
+  }
+  .hdr-timer.urgent {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FEE2E2 100%);
+    color: #DC2626;
+    border-color: #FCA5A5;
+  }
+  .hdr-score {
+    position: relative;
+    z-index: 2;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(180deg, #1E40AF 0%, #0F172A 100%);
+    color: #FFFFFF;
+    border: 2px solid #60A5FA;
+    border-radius: 20px;
+    padding: 0 16px;
+    font-size: 14.5px;
+    font-weight: 800;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.28);
+    white-space: nowrap;
+  }
+  .hdr-score .score-nums {
+    color: #FACC15;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .hdr-phone-btn {
+    position: relative;
+    z-index: 2;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    border: 1.5px solid rgba(255, 255, 255, 0.42);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hdr-phone-btn.full {
+    background: #16A34A;
+    border-color: #BBF7D0;
+  }
+  .hdr-sound-btn {
+    position: relative;
+    z-index: 2;
+    width: 40px;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border: 1.5px solid rgba(255, 255, 255, 0.38);
+    border-radius: 10px;
+    font-size: 17px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hdr-sound-btn:hover { background: rgba(255, 255, 255, 0.28); }
+  .hdr-end-btn {
+    position: relative;
+    z-index: 2;
+    height: 38px;
+    background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+    color: #FFFFFF;
+    border: 1.5px solid #BAE6FD;
+    border-radius: 11px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hdr-end-btn:disabled {
+    background: #64748B;
+    border-color: #94A3B8;
+    color: #CBD5E1;
+    cursor: not-allowed;
+  }
+
+  /* Main Arena Row */
+  .arena-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    padding: 6px 14px 4px;
+    gap: 12px;
+  }
+
+  /* Team Panels (Left & Right 186px) */
+  .team-panel-wrap {
+    width: 186px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 18px 4px 4px;
+  }
+  .team-panel-card {
+    width: 100%;
+    border-radius: 16px;
+    padding-bottom: 10px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+    position: relative;
+  }
+  .team-panel-card.blue {
+    background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 92%, #1D4ED8 100%);
+    border: 2.5px solid #60A5FA;
+  }
+  .team-panel-card.red {
+    background: linear-gradient(180deg, #FEF2F2 0%, #FEE2E2 92%, #DC2626 100%);
+    border: 2.5px solid #F87171;
+  }
+  .team-star-badge {
+    position: absolute;
+    top: -21px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 3px solid #FFFFFF;
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.32);
+    z-index: 3;
+  }
+  .team-star-badge.blue { background: linear-gradient(180deg, #3B82F6 0%, #1E3A8A 100%); }
+  .team-star-badge.red { background: linear-gradient(180deg, #EF4444 0%, #991B1B 100%); }
+
+  .team-panel-hdr {
+    height: 74px;
+    border-top-left-radius: 13px;
+    border-top-right-radius: 13px;
+    padding: 20px 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .team-panel-hdr.blue { background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 55%, #1E3A8A 100%); }
+  .team-panel-hdr.red { background: linear-gradient(180deg, #EF4444 0%, #DC2626 55%, #991B1B 100%); }
+  .team-panel-name {
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .team-phone-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .team-phone-badge.connected { color: #FEF08A; }
+
+  .team-btns-col {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px 6px;
+    gap: 9px;
+  }
+  .team-ans-btn {
+    min-height: 50px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .team-ans-btn.blue { background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 45%, #1E3A8A 100%); }
+  .team-ans-btn.red { background: linear-gradient(180deg, #EF4444 0%, #DC2626 45%, #991B1B 100%); }
+  .team-ans-btn:hover:not(:disabled) { filter: brightness(1.12); }
+  .team-ans-btn:active:not(:disabled) { transform: scale(0.96); }
+  .team-ans-btn:disabled {
+    background: linear-gradient(180deg, #CBD5E1 0%, #94A3B8 100%);
+    color: #F1F5F9;
+    border-color: #CBD5E1;
+    cursor: not-allowed;
+  }
+  .team-status-lbl {
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px 0;
+    min-height: 28px;
+  }
+  .team-status-lbl.blue { color: #1E40AF; }
+  .team-status-lbl.red { color: #991B1B; }
+
+  /* Center Column */
+  .center-col {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .question-frame {
+    flex: 1;
+    min-height: 0;
+    background: #FFFFFF;
+    border: 2px solid #93C5FD;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.18);
+    padding: 3px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Ready Sub-view */
+  #readyView {
+    flex: 1;
+    min-height: 0;
+    background: linear-gradient(180deg, #F8FBFF 0%, #E0F2FE 100%);
+    border-radius: 15px;
+    padding: 12px;
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .ready-side-col {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-height: 0;
+  }
+  .roster-box {
+    flex: 1;
+    min-height: 0;
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .roster-box.blue { background: #EFF6FF; border: 2px solid #60A5FA; }
+  .roster-box.red { background: #FEF2F2; border: 2px solid #F87171; }
+  .roster-box-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .roster-box-title.blue { color: #1D4ED8; }
+  .roster-box-title.red { color: #DC2626; }
+  .roster-list {
+    flex: 1;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .roster-list.blue { border: 1.5px solid #60A5FA; }
+  .roster-list.red { border: 1.5px solid #F87171; }
+  .roster-item {
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .roster-item.blue { background: #DBEAFE; }
+  .roster-item.red { background: #FEE2E2; }
+
+  /* QR Card */
+  .qr-card {
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .qr-card.vertical {
+    flex-direction: column;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .qr-card.blue { background: #EFF6FF; border: 2px solid #60A5FA; }
+  .qr-card.red { background: #FEF2F2; border: 2px solid #F87171; }
+  .qr-box {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .qr-box img, .qr-box canvas { display: block; }
+  .qr-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .qr-team-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    text-align: center;
+    word-break: break-word;
+  }
+  .qr-team-title.blue { color: #1D4ED8; }
+  .qr-team-title.red { color: #DC2626; }
+  .qr-status {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    color: #64748B;
+    line-height: 1.3;
+  }
+  .qr-status.connected { color: #15803D; }
+  .btn-kick {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #FFFFFF;
+  }
+  .btn-kick.blue { color: #1D4ED8; border: 1.5px solid #60A5FA; }
+  .btn-kick.blue:hover:not(:disabled) { background: #1D4ED8; color: #FFFFFF; }
+  .btn-kick.red { color: #DC2626; border: 1.5px solid #F87171; }
+  .btn-kick.red:hover:not(:disabled) { background: #DC2626; color: #FFFFFF; }
+  .btn-kick:disabled {
+    color: #94A3B8;
+    border-color: #CBD5E1;
+    background: #F8FAFC;
+    cursor: not-allowed;
+  }
+
+  .ready-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 4px;
+  }
+  .ready-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #1E3A8A;
+  }
+  .ready-vs {
+    font-size: 19px;
+    font-weight: 800;
+  }
+  .ready-info-pill {
+    background: #FFFFFF;
+    border: 1.5px solid #93C5FD;
+    border-radius: 14px;
+    padding: 7px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .ready-tip {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    line-height: 1.4;
+  }
+  #btnRerollTeams {
+    min-width: 210px;
+    height: 42px;
+    border-radius: 21px;
+    border: 2px solid #FEF3C7;
+    background: linear-gradient(180deg, #FDE047 0%, #F59E0B 50%, #D97706 100%);
+    color: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.24);
+  }
+  #btnRerollTeams:hover:not(:disabled) { background: #F59E0B; }
+  #btnBeginMatch {
+    min-width: 225px;
+    height: 62px;
+    border-radius: 31px;
+    border: 3px solid #DCFCE7;
+    background: linear-gradient(180deg, #4ADE80 0%, #16A34A 45%, #15803D 100%);
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.32);
+    transition: transform 0.1s;
+  }
+  #btnBeginMatch:hover { background: #22C55E; }
+  #btnBeginMatch:active { transform: scale(0.97); }
+
+  /* Question Sub-view */
+  #questionView {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #questionScrollArea {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    font-size: var(--font-size);
+    line-height: 1.42;
+  }
+  .q-card {
+    background: #FFFFFF;
+    border-radius: 14px 14px 0 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .q-banner-wrap {
+    background: #EFF6FF;
+    border-bottom: 1.5px solid #DBEAFE;
+    display: flex;
+    align-items: stretch;
+  }
+  .q-banner {
+    background: linear-gradient(180deg, #2563EB 0%, #1D4ED8 55%, #1E3A8A 100%);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: var(--font-size);
+    padding: 6px 32px 6px 16px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .q-body-white {
+    background: #FFFFFF;
+    padding: 10px 20px 4px;
+    font-size: var(--font-size);
+    font-weight: 600;
+  }
+  .q-text-block { margin-bottom: 4px; }
+  .center-block {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin: 6px 0;
+    width: 100%;
+  }
+  .tikz-svg {
+    height: var(--img-h);
+    max-width: 96%;
+    width: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    padding: 4px;
+  }
+  .tikz-fallback {
+    display: inline-block;
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .bbt-wrap {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 4px 0;
+  }
+  .bbt-table {
+    border-collapse: collapse;
+    width: min(96%, calc(640px * var(--img-scale)));
+    background: #FFFFFF;
+    border: 1.8px solid #1E293B;
+    font-size: calc(var(--font-size) * 0.9);
+    font-weight: 500;
+  }
+  .bbt-table th, .bbt-table td {
+    border: 1.4px solid #1E293B;
+    padding: 0;
+  }
+  .bbt-head {
+    width: calc(56px * var(--img-scale));
+    min-width: 42px;
+    text-align: center;
+    background: #F8FAFC;
+    font-weight: 700;
+    padding: 3px 6px !important;
+  }
+  .bbt-rel { position: relative; width: 100%; height: 100%; }
+  .bbt-row-x, .bbt-row-line { height: calc(32px * var(--img-scale)); min-height: 24px; }
+  .bbt-row-var { height: calc(90px * var(--img-scale)); min-height: 62px; }
+  .bbt-pt, .bbt-sign {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+  .bbt-dbar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    transform: translateX(-50%);
+    border-left: 1.6px solid #1E293B;
+    border-right: 1.6px solid #1E293B;
+    background: #FFFFFF;
+  }
+  .bbt-tbar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px dashed #64748B;
+  }
+  .bbt-hatch {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(-45deg, #E2E8F0, #E2E8F0 4px, #FFFFFF 4px, #FFFFFF 9px);
+  }
+  .bbt-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .bbt-val {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 0 3px;
+    border-radius: 4px;
+  }
+  .bbt-y-top { top: 20%; }
+  .bbt-y-bot { top: 80%; }
+
+  .math-table {
+    border-collapse: collapse;
+    margin: 8px auto;
+    font-size: calc(var(--font-size) * 0.92);
+    background: #FFFFFF;
+  }
+  .math-table td {
+    border: 1px solid #64748B;
+    padding: calc(7px * var(--img-scale)) calc(13px * var(--img-scale));
+    text-align: left;
+  }
+
+  .options-wrap {
+    background: #FFFFFF;
+    padding: 6px 18px 12px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .options-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+  }
+  .opt-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    border: 2px solid #CBD5E1;
+    border-radius: 13px;
+    padding: 8px 14px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+  }
+  .opt-card.correct {
+    background: linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 100%);
+    border: 2.5px solid #22C55E;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.42);
+  }
+  .opt-badge {
+    font-weight: 800;
+    font-size: calc(var(--font-size) * 0.92);
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #2563EB 0%, #1E3A8A 100%);
+    width: calc(var(--font-size) * 1.68);
+    height: calc(var(--font-size) * 1.68);
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .opt-card.correct .opt-badge {
+    background: linear-gradient(180deg, #22C55E 0%, #15803D 100%);
+  }
+  .opt-text {
+    flex: 1;
+    font-size: calc(var(--font-size) * 0.94);
+    overflow-x: auto;
+  }
+  .check-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* DisplayZoomBar (34px) */
+  .zoom-bar {
+    height: 34px;
+    flex-shrink: 0;
+    background: #EFF6FF;
+    border-top: 1.5px solid #BFDBFE;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .zoom-lbl {
+    color: #1E3A8A;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .zoom-val {
+    color: #0F172A;
+    font-weight: 800;
+    font-size: 12px;
+    background: #FFFFFF;
+    border: 1px solid #93C5FD;
+    border-radius: 6px;
+    padding: 1px 7px;
+    min-width: 46px;
+    text-align: center;
+  }
+  .zoom-btn {
+    background: linear-gradient(180deg, #FFFFFF 0%, #DBEAFE 100%);
+    color: #1E3A8A;
+    border: 1.5px solid #60A5FA;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 2px 9px;
+    cursor: pointer;
+  }
+  .zoom-btn:hover {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #1D4ED8;
+  }
+  .zoom-sep { color: #93C5FD; font-weight: 800; }
+
+  /* Control Row below question frame (40px) */
+  .ctrl-row {
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .result-banner {
+    flex: 1;
+    height: 40px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 32px;
+  }
+  .result-banner-inner {
+    width: 100%;
+    height: 34px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%);
+    border: 2px solid #93C5FD;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #1E3A8A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .banner-stripes {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    display: flex;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .banner-stripes.left { left: 4px; }
+  .banner-stripes.right { right: 4px; }
+  .banner-stripes span {
+    width: 5px;
+    height: 100%;
+    transform: skewX(-22deg);
+    border-radius: 1px;
+  }
+  .banner-stripes span:nth-child(1) { background: rgba(37, 99, 235, 0.90); }
+  .banner-stripes span:nth-child(2) { background: rgba(37, 99, 235, 0.68); }
+  .banner-stripes span:nth-child(3) { background: rgba(37, 99, 235, 0.45); }
+
+  #btnSolution {
+    height: 40px;
+    min-width: 156px;
+    border-radius: 20px;
+    border: 2px solid #FEF3C7;
+    background: linear-gradient(180deg, #FCD34D 0%, #F59E0B 45%, #D97706 100%);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 0 18px;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.25);
+    white-space: nowrap;
+  }
+  #btnNextQ {
+    height: 40px;
+    min-width: 174px;
+    border-radius: 20px;
+    border: 2px solid #93C5FD;
+    background: linear-gradient(180deg, #1E40AF 0%, #172554 50%, #0F172A 100%);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 0 20px;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.3);
+    white-space: nowrap;
+  }
+
+  /* Bottom TugOfWarCanvas */
+  .tug-canvas-wrap {
+    height: clamp(165px, 23vh, 225px);
+    flex-shrink: 0;
+    width: 100%;
+    position: relative;
+  }
+  #tugCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* =====================================================================
+     SCREEN 3: CELEBRATION PAGE
+     ===================================================================== */
+  #celebrationPage {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+  #celebrationCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .celeb-btns {
+    position: absolute;
+    left: 50%;
+    top: 81%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 24px;
+    z-index: 5;
+  }
+  .celeb-btn {
+    min-width: 195px;
+    height: 56px;
+    border-radius: 28px;
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.34);
+    transition: transform 0.1s;
+  }
+  .celeb-btn:active { transform: scale(0.97); }
+  .celeb-btn.replay {
+    background: linear-gradient(180deg, #60A5FA 0%, #2563EB 15%, #1D4ED8 85%, #1E3A8A 100%);
+    border: 3px solid #BFDBFE;
+  }
+  .celeb-btn.replay:hover { background: #3B82F6; }
+  .celeb-btn.exit {
+    background: linear-gradient(180deg, #86EFAC 0%, #22C55E 15%, #16A34A 85%, #15803D 100%);
+    border: 3px solid #BBF7D0;
+  }
+  .celeb-btn.exit:hover { background: #22C55E; }
+
+  /* =====================================================================
+     MODALS (Solution, Phone Connect, Roster Preview, Alert/Confirm)
+     ===================================================================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 18px;
+  }
+  .modal-box {
+    background: #F8FAFC;
+    border-radius: 18px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.35);
+    width: 100%;
+    max-width: 880px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 16px 18px;
+    gap: 12px;
+  }
+  .modal-box.sm { max-width: 440px; }
+  .modal-box.md { max-width: 680px; }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1E3A8A;
+    margin: 0;
+  }
+  .modal-sol-frame {
+    flex: 1;
+    min-height: 300px;
+    max-height: 62vh;
+    background: #FFFFFF;
+    border: 1.5px solid #93C5FD;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #solutionBody {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px;
+    font-size: var(--sol-font-size);
+    line-height: 1.45;
+  }
+  #solutionBody .tikz-svg { height: var(--sol-img-h); }
+  #solutionBody .bbt-table { width: min(96%, calc(640px * var(--sol-img-scale))); font-size: calc(var(--sol-font-size) * 0.9); }
+  .modal-close-btn {
+    height: 44px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #2563EB 0%, #1E3A8A 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .modal-qr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .modal-roster-list {
+    max-height: 360px;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .modal-msg-text {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #334155;
+    white-space: pre-line;
+  }
+  .modal-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* =====================================================================
+     PHONE CONTROLLER MODE (?role=phone)
+     ===================================================================== */
+  #phoneApp {
+    width: 100%;
+    height: 100%;
+    color: #FFFFFF;
+    overflow: hidden;
+    user-select: none;
+  }
+  #phoneApp.blue { background: linear-gradient(160deg, #1E3A8A 0%, #2563EB 55%, #0284C7 100%); }
+  #phoneApp.red { background: linear-gradient(160deg, #7F1D1D 0%, #DC2626 55%, #EA580C 100%); }
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 14px 16px 18px;
+    gap: 12px;
+  }
+  .phone-top {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    padding: 10px 14px;
+    text-align: center;
+    backdrop-filter: blur(4px);
+  }
+  .phone-team-name {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+  }
+  .phone-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .phone-pill {
+    background: rgba(15, 23, 42, 0.45);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .phone-timer-pill {
+    background: #FFFFFF;
+    color: #1E3A8A;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .phone-timer-pill.urgent {
+    background: #FEE2E2;
+    color: #DC2626;
+  }
+  .phone-status-box {
+    background: rgba(255, 255, 255, 0.95);
+    color: #0F172A;
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phone-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .phone-btn {
+    border: 3px solid rgba(255, 255, 255, 0.75);
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+    color: #FFFFFF;
+    font-size: 52px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    transition: transform 0.08s, opacity 0.15s;
+  }
+  .phone-btn:active:not(:disabled) {
+    transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.42);
+  }
+  .phone-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .phone-btn.chosen {
+    opacity: 1 !important;
+    background: #FACC15;
+    color: #78350F;
+    border-color: #FEF08A;
+  }
+  .phone-btn.correct {
+    opacity: 1 !important;
+    background: #22C55E;
+    color: #FFFFFF;
+    border-color: #BBF7D0;
+  }
+  #errOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 99;
+  }
+  .err-card {
+    background: #FFFFFF;
+    color: #0F172A;
+    border-radius: 20px;
+    padding: 24px 20px;
+    max-width: 360px;
+    width: 100%;
+  }
+  .err-card h2 { margin: 0 0 10px; color: #DC2626; font-size: 20px; }
+  .err-card p { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: #334155; }
+</style>
+</head>
+<body>
+
+<!-- =======================================================================
+     HOST APPLICATION (TEACHER SCREEN)
+     ======================================================================= -->
+<div id="hostApp" class="hidden">
+
+  <!-- SCREEN 1: SETUP PAGE -->
+  <div id="setupPage">
+    <h1 class="setup-header">⚙️ CHUẨN BỊ BỘ CÂU HỎI &amp; DANH SÁCH LỚP KÉO CO</h1>
+
+    <!-- Config Row -->
+    <div class="setup-card">
+      <span class="setup-label">Đội trái:</span>
+      <input id="inputBlueName" class="setup-input team-in" type="text" value="ĐỘI XANH">
+      <span class="setup-label">Đội phải:</span>
+      <input id="inputRedName" class="setup-input team-in" type="text" value="ĐỘI ĐỎ">
+      <span class="setup-label">Thời gian:</span>
+      <input id="inputTime" class="setup-input num-in" type="number" min="5" max="300" value="15">
+      <span class="setup-suffix">giây/câu</span>
+      <input id="fileTexInput" type="file" accept=".tex,.txt" class="hidden">
+      <button id="btnOpenTex" class="btn-primary-sm">📂 Mở file đề .tex / .txt</button>
+      <button id="btnInsertSample" class="btn-outline-sm">📝 Đề mẫu</button>
+    </div>
+
+    <!-- Roster Row -->
+    <div class="setup-card roster-card">
+      <label class="chk-wrap">
+        <input id="chkRandomTeams" type="checkbox">
+        <span>🎲 Chọn ngẫu nhiên thành viên 2 đội</span>
+      </label>
+      <span class="setup-label">Mỗi đội:</span>
+      <input id="inputTeamSize" class="setup-input num-in" type="number" min="1" max="30" value="5" disabled>
+      <span class="setup-suffix">HS</span>
+      <button id="btnSampleExcel" class="btn-outline-sm">📥 Tải Excel mẫu</button>
+      <input id="fileExcelInput" type="file" accept=".xlsx,.csv,.txt" class="hidden">
+      <button id="btnImportExcel" class="btn-teal-sm">📊 Nhập DS Excel</button>
+      <button id="btnPreviewRoster" class="btn-gray-sm hidden">👁 Xem DS</button>
+      <span id="lblRosterStatus">Chưa nhập danh sách lớp</span>
+    </div>
+
+    <!-- LaTeX Editor -->
+    <textarea id="latexEditor" placeholder="Dán các câu hỏi được tạo ra từ phần mềm iTeX vào đây..."></textarea>
+
+    <!-- Bottom Bar -->
+    <div class="setup-footer">
+      <div id="lblQCount">Chưa có câu hỏi nào được nhận diện.</div>
+      <button id="btnStartGame">🚀 TẠO TRÒ CHƠI</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: GAME ARENA -->
+  <div id="gamePage" class="hidden">
+    <!-- TopHeaderBar -->
+    <div class="top-header-bar">
+      <div class="header-stripe s1"></div>
+      <div class="header-stripe s2"></div>
+      <div class="header-stripe s3"></div>
+      <div class="header-stripe s4"></div>
+
+      <button id="btnBackSetup" class="hdr-btn">iTeX  |  Soạn đề</button>
+      <div id="lblProgress" class="hdr-progress">Sẵn sàng  ❯</div>
+      <div class="hdr-spacer"></div>
+      <div id="lblTimer" class="hdr-timer">⏱  15s</div>
+      <div class="hdr-spacer"></div>
+      <div id="lblLiveScore" class="hdr-score">🏆 ĐỘI XANH <span class="score-nums">0 - 0</span> ĐỘI ĐỎ</div>
+      <button id="btnPhoneDialog" class="hdr-phone-btn">📱 ĐT: 0/2</button>
+      <button id="btnSoundToggle" class="hdr-sound-btn" title="Bật/Tắt âm thanh">🔊</button>
+      <button id="btnEndEarly" class="hdr-end-btn" disabled>☑ Chốt sớm</button>
+    </div>
+
+    <!-- Middle Arena -->
+    <div class="arena-main">
+      <!-- Left: Blue Team Panel -->
+      <div class="team-panel-wrap">
+        <div class="team-panel-card blue">
+          <div class="team-star-badge blue">★</div>
+          <div class="team-panel-hdr blue">
+            <div id="lblBluePanelName" class="team-panel-name">ĐỘI XANH</div>
+            <div id="lblBluePhoneBadge" class="team-phone-badge">📱 Chưa nối ĐT</div>
+          </div>
+          <div class="team-btns-col">
+            <button class="team-ans-btn blue" data-team="blue" data-choice="0" disabled>A</button>
+            <button class="team-ans-btn blue" data-team="blue" data-choice="1" disabled>B</button>
+            <button class="team-ans-btn blue" data-team="blue" data-choice="2" disabled>C</button>
+            <button class="team-ans-btn blue" data-team="blue" data-choice="3" disabled>D</button>
+          </div>
+          <div id="lblBlueStatus" class="team-status-lbl blue">Sẵn sàng!</div>
+        </div>
+      </div>
+
+      <!-- Center Column -->
+      <div class="center-col">
+        <div class="question-frame">
+          <!-- Sub-view 0: Ready Screen -->
+          <div id="readyView">
+            <!-- Left Side: Blue Roster + Blue QR -->
+            <div class="ready-side-col">
+              <div id="readyRosterBlue" class="roster-box blue hidden">
+                <div id="readyRosterBlueTitle" class="roster-box-title blue">👥 ĐỘI XANH</div>
+                <div id="readyRosterBlueList" class="roster-list blue"></div>
+              </div>
+              <div class="qr-card blue">
+                <div id="readyQrBlueBox" class="qr-box"></div>
+                <div class="qr-info">
+                  <div id="readyQrBlueTitle" class="qr-team-title blue">📱 ĐỘI XANH</div>
+                  <div id="readyQrBlueStatus" class="qr-status">⏳ Chờ quét<br>(0/1)</div>
+                  <button id="btnKickBlueReady" class="btn-kick blue" disabled>🔄 Đổi ĐT</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Controls -->
+            <div class="ready-center">
+              <div class="ready-title">🏆 KÉO CO TOÁN HỌC 🏆</div>
+              <div id="lblReadyVs" class="ready-vs"></div>
+              <div id="lblReadyInfo" class="ready-info-pill">📋 0 câu hỏi • ⏱ 15 giây/câu</div>
+              <div class="ready-tip">Quét mã QR 2 bên để dùng ĐT bấm A, B, C, D<br>(Mỗi đội 1 máy • Kết nối trực tuyến qua PeerJS)</div>
+              <button id="btnRerollTeams" class="hidden">🎲 Bốc thăm lại đội</button>
+              <button id="btnBeginMatch">▶   BẮT ĐẦU</button>
+            </div>
+
+            <!-- Right Side: Red Roster + Red QR -->
+            <div class="ready-side-col">
+              <div id="readyRosterRed" class="roster-box red hidden">
+                <div id="readyRosterRedTitle" class="roster-box-title red">👥 ĐỘI ĐỎ</div>
+                <div id="readyRosterRedList" class="roster-list red"></div>
+              </div>
+              <div class="qr-card red">
+                <div id="readyQrRedBox" class="qr-box"></div>
+                <div class="qr-info">
+                  <div id="readyQrRedTitle" class="qr-team-title red">📱 ĐỘI ĐỎ</div>
+                  <div id="readyQrRedStatus" class="qr-status">⏳ Chờ quét<br>(0/1)</div>
+                  <button id="btnKickRedReady" class="btn-kick red" disabled>🔄 Đổi ĐT</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-view 1: Question Display -->
+          <div id="questionView" class="hidden">
+            <div id="questionScrollArea"></div>
+            <div class="zoom-bar">
+              <span class="zoom-lbl">🔍 Tự động co giãn theo cửa sổ  |  Tinh chỉnh:</span>
+              <span style="flex:1"></span>
+              <span class="zoom-lbl">Chữ:</span>
+              <button class="zoom-btn" id="btnQFontDec">A−</button>
+              <span class="zoom-val" id="lblQFontVal">100%</span>
+              <button class="zoom-btn" id="btnQFontInc">A+</button>
+              <span class="zoom-sep">|</span>
+              <span class="zoom-lbl">Hình:</span>
+              <button class="zoom-btn" id="btnQImgDec">🖼−</button>
+              <span class="zoom-val" id="lblQImgVal">100%</span>
+              <button class="zoom-btn" id="btnQImgInc">🖼+</button>
+              <button class="zoom-btn" id="btnQZoomReset">↺ Auto</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Row -->
+        <div class="ctrl-row">
+          <div class="result-banner">
+            <div class="banner-stripes left"><span></span><span></span><span></span></div>
+            <div id="lblResultBanner" class="result-banner-inner">Sẵn sàng thi đấu!</div>
+            <div class="banner-stripes right"><span></span><span></span><span></span></div>
+          </div>
+          <button id="btnSolution" class="hidden">💡 Xem lời giải</button>
+          <button id="btnNextQ" class="hidden">Câu tiếp theo  ➜</button>
+        </div>
+      </div>
+
+      <!-- Right: Red Team Panel -->
+      <div class="team-panel-wrap">
+        <div class="team-panel-card red">
+          <div class="team-star-badge red">★</div>
+          <div class="team-panel-hdr red">
+            <div id="lblRedPanelName" class="team-panel-name">ĐỘI ĐỎ</div>
+            <div id="lblRedPhoneBadge" class="team-phone-badge">📱 Chưa nối ĐT</div>
+          </div>
+          <div class="team-btns-col">
+            <button class="team-ans-btn red" data-team="red" data-choice="0" disabled>A</button>
+            <button class="team-ans-btn red" data-team="red" data-choice="1" disabled>B</button>
+            <button class="team-ans-btn red" data-team="red" data-choice="2" disabled>C</button>
+            <button class="team-ans-btn red" data-team="red" data-choice="3" disabled>D</button>
+          </div>
+          <div id="lblRedStatus" class="team-status-lbl red">Sẵn sàng!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Tug of War Canvas -->
+    <div class="tug-canvas-wrap">
+      <canvas id="tugCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: CELEBRATION PAGE -->
+  <div id="celebrationPage" class="hidden">
+    <canvas id="celebrationCanvas"></canvas>
+    <div class="celeb-btns">
+      <button id="btnCelebReplay" class="celeb-btn replay">🏠  Chơi lại</button>
+      <button id="btnCelebExit" class="celeb-btn exit">↻  Thoát</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SOLUTION DIALOG -->
+  <div id="solutionModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2 class="modal-title">💡 Lời giải chi tiết</h2>
+      <div class="modal-sol-frame">
+        <div id="solutionBody"></div>
+        <div class="zoom-bar">
+          <span class="zoom-lbl">🔍 Tinh chỉnh lời giải:</span>
+          <span style="flex:1"></span>
+          <span class="zoom-lbl">Chữ:</span>
+          <button class="zoom-btn" id="btnSolFontDec">A−</button>
+          <span class="zoom-val" id="lblSolFontVal">100%</span>
+          <button class="zoom-btn" id="btnSolFontInc">A+</button>
+          <span class="zoom-sep">|</span>
+          <span class="zoom-lbl">Hình:</span>
+          <button class="zoom-btn" id="btnSolImgDec">🖼−</button>
+          <span class="zoom-val" id="lblSolImgVal">100%</span>
+          <button class="zoom-btn" id="btnSolImgInc">🖼+</button>
+          <button class="zoom-btn" id="btnSolZoomReset">↺ Auto</button>
+        </div>
+      </div>
+      <button id="btnCloseSolution" class="modal-close-btn">Đóng lời giải</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PHONE CONNECT DIALOG -->
+  <div id="phoneModal" class="modal-backdrop hidden">
+    <div class="modal-box md">
+      <h2 class="modal-title">📱 Kết nối điện thoại 2 đội (Mỗi đội 1 máy)</h2>
+      <div id="phoneModalNote" class="modal-msg-text" style="font-weight:700; color:#1E3A8A;">
+        📶 Dùng Camera điện thoại quét mã QR của từng đội để mở tay cầm A, B, C, D trực tuyến (qua PeerJS).
+      </div>
+      <div class="modal-qr-grid">
+        <div class="qr-card vertical blue">
+          <div id="modalQrBlueTitle" class="qr-team-title blue">📱 ĐỘI XANH</div>
+          <div id="modalQrBlueBox" class="qr-box"></div>
+          <div id="modalQrBlueStatus" class="qr-status">⏳ Chờ quét mã (0/1)</div>
+          <button id="btnKickBlueModal" class="btn-kick blue" disabled>🔄 Đổi ĐT</button>
+        </div>
+        <div class="qr-card vertical red">
+          <div id="modalQrRedTitle" class="qr-team-title red">📱 ĐỘI ĐỎ</div>
+          <div id="modalQrRedBox" class="qr-box"></div>
+          <div id="modalQrRedStatus" class="qr-status">⏳ Chờ quét mã (0/1)</div>
+          <button id="btnKickRedModal" class="btn-kick red" disabled>🔄 Đổi ĐT</button>
+        </div>
+      </div>
+      <button id="btnClosePhoneModal" class="modal-close-btn">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ROSTER PREVIEW -->
+  <div id="rosterModal" class="modal-backdrop hidden">
+    <div class="modal-box sm">
+      <h2 id="rosterModalTitle" class="modal-title">📋 Danh sách học sinh</h2>
+      <div id="rosterModalList" class="modal-roster-list"></div>
+      <button id="btnCloseRosterModal" class="modal-close-btn">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM MESSAGE / CONFIRM -->
+  <div id="msgModal" class="modal-backdrop hidden">
+    <div class="modal-box sm">
+      <h2 id="msgModalTitle" class="modal-title">Thông báo</h2>
+      <div id="msgModalBody" class="modal-msg-text"></div>
+      <div class="modal-btn-row">
+        <button id="msgModalCancel" class="btn-gray-sm hidden">Hủy</button>
+        <button id="msgModalOk" class="btn-primary-sm">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =======================================================================
+     PHONE CONTROLLER APPLICATION (?role=phone)
+     ======================================================================= -->
+<div id="phoneApp" class="hidden">
+  <div class="phone-wrap">
+    <div class="phone-top">
+      <div class="phone-team-name" id="pTeamTitle">ĐỘI XANH</div>
+      <div class="phone-meta-row">
+        <span class="phone-pill" id="pQInfo">Đang kết nối...</span>
+        <span class="phone-timer-pill" id="pTimerBox">⏱ --s</span>
+        <span class="phone-pill" id="pScoreInfo">0 - 0</span>
+      </div>
+    </div>
+    <div class="phone-status-box" id="pStatusBox">Đang kết nối tới máy tính giáo viên...</div>
+    <div class="phone-grid">
+      <button class="phone-btn" id="pb0" disabled>A</button>
+      <button class="phone-btn" id="pb1" disabled>B</button>
+      <button class="phone-btn" id="pb2" disabled>C</button>
+      <button class="phone-btn" id="pb3" disabled>D</button>
+    </div>
+  </div>
+  <div id="errOverlay">
+    <div class="err-card">
+      <h2 id="errTitle">Không thể kết nối</h2>
+      <p id="errMsg"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. SYNTHESIZED SOUND MANAGER (WEB AUDIO API - EXACT HARMONIC WAVEFORM)
+   ============================================================================ */
+class SoundManager {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+  }
+  _ensureCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+  _playNotes(notes) {
+    if (!this.enabled) return;
+    const ctx = this._ensureCtx();
+    if (!ctx) return;
+    const sr = ctx.sampleRate;
+    const totalSamples = notes.reduce((acc, n) => acc + Math.floor(sr * n[1]), 0);
+    if (totalSamples <= 0) return;
+    const buf = ctx.createBuffer(1, totalSamples, sr);
+    const data = buf.getChannelData(0);
+    let offset = 0;
+    for (const [freq, dur, vol] of notes) {
+      const n = Math.floor(sr * dur);
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        let val = 0;
+        if (freq > 0) {
+          const att = Math.min(1.0, i / Math.max(1, Math.floor(sr * 0.012)));
+          const dec = Math.exp(-5.0 * (i / Math.max(1, n)));
+          val = vol * att * dec * (
+            0.75 * Math.sin(2 * Math.PI * freq * t) +
+            0.25 * Math.sin(4 * Math.PI * freq * t)
+          );
+        }
+        data[offset + i] = val;
+      }
+      offset += n;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start();
+  }
+  playTick(sec) {
+    if (sec === 1) this._playNotes([[1175, 0.17, 0.72]]);
+    else if (sec >= 2 && sec <= 5) this._playNotes([[880, 0.14, 0.65]]);
+  }
+  playTimeup() {
+    this._playNotes([[784, 0.12, 0.65], [523, 0.32, 0.72]]);
+  }
+  playVictory() {
+    this._playNotes([[523, 0.13, 0.6], [659, 0.13, 0.6], [784, 0.13, 0.65], [1046, 0.42, 0.75]]);
+  }
+}
+
+/* ============================================================================
+   2. IMAGE LOADER WITH AUTOMATIC WHITE-BACKGROUND BFS REMOVAL & AUTO-CROP
+   ============================================================================ */
+const GameSprites = {
+  keo_co: null,
+  xanh_thang: null,
+  xanh_thua: null,
+  do_thang: null,
+  do_thua: null
+};
+
+function loadTransparentSprite(src, maxHeight = 420) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        if (h > maxHeight) {
+          w = Math.round(w * (maxHeight / h));
+          h = maxHeight;
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+
+        const isBg = (idx) => {
+          const p = idx * 4;
+          return d[p + 3] < 15 || (d[p] > 232 && d[p + 1] > 232 && d[p + 2] > 232);
+        };
+        const enqueue = (x, y) => {
+          const idx = y * w + x;
+          if (!visited[idx] && isBg(idx)) {
+            visited[idx] = 1;
+            queue[tail++] = idx;
+          }
+        };
+
+        for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
+        for (let y = 0; y < h; y++) { enqueue(0, y); enqueue(w - 1, y); }
+
+        while (head < tail) {
+          const idx = queue[head++];
+          const p = idx * 4;
+          d[p] = 0; d[p + 1] = 0; d[p + 2] = 0; d[p + 3] = 0;
+          const cx = idx % w, cy = (idx - cx) / w;
+          if (cx + 1 < w) enqueue(cx + 1, cy);
+          if (cx - 1 >= 0) enqueue(cx - 1, cy);
+          if (cy + 1 < h) enqueue(cx, cy + 1);
+          if (cy - 1 >= 0) enqueue(cx, cy - 1);
+        }
+
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (d[(y * w + x) * 4 + 3] > 20) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        if (maxX >= minX && maxY >= minY) {
+          const cw = maxX - minX + 1, ch = maxY - minY + 1;
+          const out = document.createElement('canvas');
+          out.width = cw; out.height = ch;
+          out.getContext('2d').drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+          resolve(out);
+        } else {
+          resolve(c);
+        }
+      } catch (e) {
+        // Fallback to raw image if tainted by file:// CORS
+        resolve(img);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function preloadAllSprites() {
+  const entries = [
+    ['keo_co', './keo_co.png', 340],
+    ['xanh_thang', './xanh_thang.png', 420],
+    ['xanh_thua', './xanh_thua.png', 420],
+    ['do_thang', './do_thang.png', 420],
+    ['do_thua', './do_thua.png', 420]
+  ];
+  await Promise.all(entries.map(async ([key, path, mh]) => {
+    GameSprites[key] = await loadTransparentSprite(path, mh);
+  }));
+}
+
+/* ============================================================================
+   3. EXCEL ROSTER UTILITIES (SheetJS)
+   ============================================================================ */
+const SAMPLE_STUDENTS = [
+  "Nguyễn Minh Anh", "Trần Gia Bảo", "Lê Thảo Chi", "Phạm Đức Dũng",
+  "Hoàng Khánh Hà", "Vũ Quốc Huy", "Đặng Ngọc Linh", "Bùi Tuấn Kiệt",
+  "Đỗ Phương Mai", "Ngô Hải Nam", "Dương Quỳnh Như", "Lý Gia Phúc"
+];
+
+function downloadSampleExcel() {
+  if (typeof XLSX === 'undefined') {
+    showModalMessage('Lỗi thư viện', 'Không tải được thư viện SheetJS để xuất file Excel.');
+    return;
+  }
+  const aoa = [["STT", "Họ và tên"], ...SAMPLE_STUDENTS.map((name, i) => [i + 1, name])];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 8 }, { wch: 30 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "DanhSachLop");
+  XLSX.writeFile(wb, "mau_danh_sach_hoc_sinh.xlsx");
+}
+
+function extractNamesFromRows(rows) {
+  const headerKeywords = new Set([
+    "stt", "họ và tên", "ho va ten", "họ tên", "ho ten",
+    "tên", "ten", "học sinh", "hoc sinh", "name", "student", "lớp", "lop"
+  ]);
+  const names = [];
+  const seen = new Set();
+  let nameCol = null, hoCol = null, tenCol = null, startRow = 0;
+
+  if (rows.length > 0) {
+    const firstNorm = rows[0].map(c => String(c == null ? '' : c).trim().toLowerCase());
+    for (let idx = 0; idx < firstNorm.length; idx++) {
+      const cell = firstNorm[idx];
+      if (["họ và tên", "ho va ten", "họ tên", "ho ten", "học sinh", "hoc sinh", "full name", "name"].includes(cell)) {
+        nameCol = idx; startRow = 1; break;
+      }
+      if (["họ", "ho", "họ đệm", "ho dem"].includes(cell)) { hoCol = idx; startRow = 1; }
+      else if (["tên", "ten"].includes(cell)) { tenCol = idx; startRow = 1; }
+    }
+    if (startRow === 0 && firstNorm.some(c => headerKeywords.has(c))) startRow = 1;
+  }
+
+  for (let r = startRow; r < rows.length; r++) {
+    const cleaned = rows[r].map(c => c == null ? '' : String(c).trim());
+    if (!cleaned.some(Boolean)) continue;
+    let candidate = '';
+    if (nameCol !== null && nameCol < cleaned.length) {
+      candidate = cleaned[nameCol];
+    } else if (hoCol !== null && tenCol !== null && Math.max(hoCol, tenCol) < cleaned.length) {
+      candidate = `${cleaned[hoCol]} ${cleaned[tenCol]}`.trim();
+    } else {
+      for (const cell of cleaned) {
+        if (cell && !/^\d+(\.0+)?$/.test(cell)) { candidate = cell; break; }
+      }
+    }
+    candidate = candidate.replace(/\s+/g, ' ').trim();
+    if (!candidate || headerKeywords.has(candidate.toLowerCase())) continue;
+    if (!seen.has(candidate)) {
+      seen.add(candidate);
+      names.push(candidate);
+    }
+  }
+  return names;
+}
+
+/* ============================================================================
+   4. LATEX / iTeX PARSER + TKZ-TAB & TIKZ PLOT RENDERER
+   ============================================================================ */
+function extractBraceGroup(text, startPos) {
+  let i = startPos, n = text.length;
+  while (i < n && /\s/.test(text[i])) i++;
+  if (i >= n || text[i] !== '{') return [null, startPos];
+  let depth = 0, contentStart = i + 1;
+  while (i < n) {
+    const ch = text[i];
+    if (ch === '\\' && i + 1 < n) { i += 2; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return [text.slice(contentStart, i), i + 1];
+    }
+    i++;
+  }
+  return [null, startPos];
+}
+
+function extractBracketGroup(text, startPos) {
+  let i = startPos, n = text.length;
+  while (i < n && /\s/.test(text[i])) i++;
+  if (i >= n || text[i] !== '[') return [null, startPos];
+  let depth = 0, contentStart = i + 1;
+  while (i < n) {
+    const ch = text[i];
+    if (ch === '\\' && i + 1 < n) { i += 2; continue; }
+    if (ch === '[') depth++;
+    else if (ch === ']') {
+      depth--;
+      if (depth === 0) return [text.slice(contentStart, i), i + 1];
+    }
+    i++;
+  }
+  return [null, startPos];
+}
+
+function splitTopLevel(text, sep = ',') {
+  const parts = [];
+  let cur = '', depth = 0, inMath = false, i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\\' && i + 1 < text.length) {
+      cur += ch + text[i + 1];
+      i += 2;
+      continue;
+    }
+    if (ch === '$') inMath = !inMath;
+    else if (ch === '{') depth++;
+    else if (ch === '}') depth = Math.max(0, depth - 1);
+    if (ch === sep && depth === 0 && !inMath) {
+      parts.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+    i++;
+  }
+  parts.push(cur);
+  return parts;
+}
+
+function escapeHtmlMathSafe(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function wrapMathIfNeeded(val) {
+  val = val.trim();
+  if (!val) return '';
+  return val.includes('$') ? escapeHtmlMathSafe(val) : `$${escapeHtmlMathSafe(val)}$`;
+}
+
+function simpleHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).slice(0, 8);
+}
+
+function renderTkzTabHtml(tikzCode) {
+  const initM = /\\tkzTabInit\b/.exec(tikzCode);
+  if (!initM) return null;
+  let pos = initM.index + initM[0].length;
+  [, pos] = extractBracketGroup(tikzCode, pos);
+  let rowsRaw, xsRaw;
+  [rowsRaw, pos] = extractBraceGroup(tikzCode, pos);
+  [xsRaw, pos] = extractBraceGroup(tikzCode, pos);
+  if (rowsRaw === null || xsRaw === null) return null;
+
+  const rowHeaders = splitTopLevel(rowsRaw, ',').filter(it => it.trim()).map(it => wrapMathIfNeeded(it.split('/')[0].trim()));
+  const xVals = splitTopLevel(xsRaw, ',').map(v => wrapMathIfNeeded(v));
+  const n = xVals.length;
+  if (n < 2) return null;
+
+  const xPcts = Array.from({ length: n }, (_, i) => 7.5 + i * (85.0 / (n - 1)));
+  const xCells = xVals.map((v, i) => `<div class="bbt-pt" style="left:${xPcts[i].toFixed(2)}%;">${v}</div>`).join('');
+  const bodyRows = [`<tr><th class="bbt-head">${rowHeaders[0] || '$x$'}</th><td class="bbt-row-x"><div class="bbt-rel">${xCells}</div></td></tr>`];
+  let headerIdx = 1;
+
+  const cmdRe = /\\(tkzTabLine|tkzTabVar)\b/g;
+  let m;
+  while ((m = cmdRe.exec(tikzCode)) !== null) {
+    const cmdName = m[1];
+    let p = m.index + m[0].length;
+    [, p] = extractBracketGroup(tikzCode, p);
+    let arg;
+    [arg, p] = extractBraceGroup(tikzCode, p);
+    if (arg === null) continue;
+    const rowLbl = headerIdx < rowHeaders.length ? rowHeaders[headerIdx] : '';
+    headerIdx++;
+
+    if (cmdName === 'tkzTabLine') {
+      const tokens = splitTopLevel(arg, ',').map(t => t.trim());
+      while (tokens.length < 2 * n - 1) tokens.push('');
+      const itemsHtml = [];
+      for (let idx = 0; idx < 2 * n - 1; idx++) {
+        const tok = tokens[idx];
+        if (!tok) continue;
+        if (idx % 2 === 0) {
+          const px = xPcts[idx / 2];
+          if (tok === 'd') itemsHtml.push(`<div class="bbt-dbar" style="left:${px.toFixed(2)}%;"></div>`);
+          else if (tok === 't') itemsHtml.push(`<div class="bbt-tbar" style="left:${px.toFixed(2)}%;"></div>`);
+          else if (tok === 'z') itemsHtml.push(`<div class="bbt-tbar" style="left:${px.toFixed(2)}%;"></div><div class="bbt-pt" style="left:${px.toFixed(2)}%;">$0$</div>`);
+          else itemsHtml.push(`<div class="bbt-pt" style="left:${px.toFixed(2)}%;">${wrapMathIfNeeded(tok)}</div>`);
+        } else {
+          const lp = xPcts[(idx - 1) / 2], rp = xPcts[(idx - 1) / 2 + 1];
+          if (tok === 'h') itemsHtml.push(`<div class="bbt-hatch" style="left:${lp.toFixed(2)}%; width:${(rp - lp).toFixed(2)}%;"></div>`);
+          else itemsHtml.push(`<div class="bbt-sign" style="left:${((lp + rp) / 2).toFixed(2)}%;">${wrapMathIfNeeded(tok)}</div>`);
+        }
+      }
+      bodyRows.push(`<tr><th class="bbt-head">${rowLbl}</th><td class="bbt-row-line"><div class="bbt-rel">${itemsHtml.join('')}</div></td></tr>`);
+    } else if (cmdName === 'tkzTabVar') {
+      const rawNodes = splitTopLevel(arg, ',').map(t => t.trim());
+      const nodes = [];
+      for (let i = 0; i < Math.min(n, rawNodes.length); i++) {
+        const parts = rawNodes[i].split('/');
+        const tag = parts[0].trim();
+        if (tag.startsWith('R')) {
+          nodes.push({ type: 'skip', i });
+        } else if (tag.includes('D')) {
+          const dPos = tag.indexOf('D');
+          const ls = tag.slice(0, dPos), rs = tag.slice(dPos + 1);
+          const vals = parts.slice(1).map(s => s.trim());
+          const lv = (ls && vals.length) ? vals[0] : '';
+          const rv = (ls && rs && vals.length >= 2) ? vals[1] : ((!ls && rs && vals.length) ? vals[0] : '');
+          nodes.push({
+            type: 'double', i,
+            l_lvl: ls.includes('+') ? 'top' : (ls.includes('-') ? 'bot' : null),
+            r_lvl: rs.includes('+') ? 'top' : (rs.includes('-') ? 'bot' : null),
+            l_val: lv ? wrapMathIfNeeded(lv) : '',
+            r_val: rv ? wrapMathIfNeeded(rv) : ''
+          });
+        } else {
+          nodes.push({
+            type: 'single', i,
+            lvl: tag.includes('+') ? 'top' : 'bot',
+            val: parts.length > 1 ? wrapMathIfNeeded(parts[1]) : ''
+          });
+        }
+      }
+
+      const W = 640.0, H = 96.0, yTop = 20.0, yBot = 76.0;
+      const labelsHtml = [], svgElems = [];
+      const uid = simpleHash(arg);
+
+      for (const nd of nodes) {
+        const pxPct = xPcts[nd.i];
+        if (nd.type === 'single') {
+          labelsHtml.push(`<div class="bbt-val ${nd.lvl === 'top' ? 'bbt-y-top' : 'bbt-y-bot'}" style="left:${pxPct.toFixed(2)}%;">${nd.val}</div>`);
+        } else if (nd.type === 'double') {
+          const xs = (pxPct / 100.0) * W;
+          svgElems.push(`<line x1="${(xs - 2.5).toFixed(1)}" y1="0" x2="${(xs - 2.5).toFixed(1)}" y2="${H}" stroke="#1E293B" stroke-width="1.6"/><line x1="${(xs + 2.5).toFixed(1)}" y1="0" x2="${(xs + 2.5).toFixed(1)}" y2="${H}" stroke="#1E293B" stroke-width="1.6"/>`);
+          if (nd.l_val) labelsHtml.push(`<div class="bbt-val ${nd.l_lvl === 'top' ? 'bbt-y-top' : 'bbt-y-bot'}" style="left:${Math.max(3.0, pxPct - 5.2).toFixed(2)}%;">${nd.l_val}</div>`);
+          if (nd.r_val) labelsHtml.push(`<div class="bbt-val ${nd.r_lvl === 'top' ? 'bbt-y-top' : 'bbt-y-bot'}" style="left:${Math.min(97.0, pxPct + 5.2).toFixed(2)}%;">${nd.r_val}</div>`);
+        }
+      }
+
+      const active = nodes.filter(nd => nd.type !== 'skip');
+      for (let k = 0; k < active.length - 1; k++) {
+        const a = active[k], b = active[k + 1];
+        let x1, y1, x2, y2;
+        if (a.type === 'single') {
+          x1 = (xPcts[a.i] / 100.0) * W; y1 = a.lvl === 'top' ? yTop : yBot;
+        } else {
+          if (!a.r_lvl) continue;
+          x1 = Math.min(W - 10, ((xPcts[a.i] + 5.2) / 100.0) * W); y1 = a.r_lvl === 'top' ? yTop : yBot;
+        }
+        if (b.type === 'single') {
+          x2 = (xPcts[b.i] / 100.0) * W; y2 = b.lvl === 'top' ? yTop : yBot;
+        } else {
+          if (!b.l_lvl) continue;
+          x2 = Math.max(10, ((xPcts[b.i] - 5.2) / 100.0) * W); y2 = b.l_lvl === 'top' ? yTop : yBot;
+        }
+        const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy);
+        if (dist < 24) continue;
+        const pad = Math.min(28.0, dist * 0.28);
+        svgElems.push(`<line x1="${(x1 + dx * pad / dist).toFixed(1)}" y1="${(y1 + dy * pad / dist).toFixed(1)}" x2="${(x2 - dx * pad / dist).toFixed(1)}" y2="${(y2 - dy * pad / dist).toFixed(1)}" stroke="#1E293B" stroke-width="2" marker-end="url(#arr_${uid})"/>`);
+      }
+
+      const svg = `<svg class="bbt-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><marker id="arr_${uid}" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 L2,3.5 Z" fill="#1E293B"/></marker></defs>${svgElems.join('')}</svg>`;
+      bodyRows.push(`<tr><th class="bbt-head">${rowLbl}</th><td class="bbt-row-var"><div class="bbt-rel">${svg}${labelsHtml.join('')}</div></td></tr>`);
+    }
+  }
+  return `<div class="bbt-wrap"><table class="bbt-table">${bodyRows.join('')}</table></div>`;
+}
+
+function evalTikzExpr(expr, xVal) {
+  let s = expr.trim().replace(/\\x/g, '(x)').replace(/\^/g, '**');
+  s = s.replace(/(\d)\s*\(/g, '$1*(').replace(/\)\s*\(/g, ')*(')
+       .replace(/(\d)\s*x\b/g, '$1*x').replace(/\)\s*x\b/g, ')*x');
+  const fn = new Function(
+    'x', 'sin', 'cos', 'tan', 'exp', 'ln', 'log', 'abs', 'sqrt', 'pi', 'e',
+    `return (${s});`
+  );
+  return fn(xVal, Math.sin, Math.cos, Math.tan, Math.exp, Math.log, Math.log10, Math.abs, Math.sqrt, Math.PI, Math.E);
+}
+
+function renderSimpleTikzPlotSvg(tikzCode) {
+  if (!tikzCode.includes('plot') && !tikzCode.includes('\\draw')) return null;
+  let xmin = -3.0, ymin = -3.0, xmax = 4.0, ymax = 4.0;
+  const clipM = /\\clip\s*\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)\s*rectangle\s*\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)/.exec(tikzCode);
+  if (clipM) {
+    const [x1, y1, x2, y2] = clipM.slice(1, 5).map(Number);
+    xmin = Math.min(x1, x2); xmax = Math.max(x1, x2);
+    ymin = Math.min(y1, y2); ymax = Math.max(y1, y2);
+  } else {
+    const axX = /\\draw\[[^\]]*->[^\]]*\]\s*\(\s*([+-]?\d*\.?\d+)\s*,\s*0\s*\)\s*--\s*\(\s*([+-]?\d*\.?\d+)\s*,\s*0\s*\)/.exec(tikzCode);
+    const axY = /\\draw\[[^\]]*->[^\]]*\]\s*\(\s*0\s*,\s*([+-]?\d*\.?\d+)\s*\)\s*--\s*\(\s*0\s*,\s*([+-]?\d*\.?\d+)\s*\)/.exec(tikzCode);
+    if (axX) { const a = [Number(axX[1]), Number(axX[2])].sort((u, v) => u - v); xmin = a[0]; xmax = a[1]; }
+    if (axY) { const a = [Number(axY[1]), Number(axY[2])].sort((u, v) => u - v); ymin = a[0]; ymax = a[1]; }
+  }
+
+  const W = 260.0, H = 190.0, pad = 16.0;
+  const spanX = Math.max(0.5, xmax - xmin), spanY = Math.max(0.5, ymax - ymin);
+  const scale = Math.min((W - 2 * pad) / spanX, (H - 2 * pad) / spanY);
+  const usedW = spanX * scale, usedH = spanY * scale;
+  const ox = (W - usedW) / 2.0, oy = (H - usedH) / 2.0;
+  const pt = (x, y) => [ox + (x - xmin) * scale, oy + (ymax - y) * scale];
+
+  const uid = simpleHash(tikzCode);
+  const [x0L, y0L] = pt(xmin, 0), [x0R, y0R] = pt(xmax, 0);
+  const [x0B, y0B] = pt(0, ymin), [x0T, y0T] = pt(0, ymax);
+  const [ox0, oy0] = pt(0, 0);
+
+  const elems = [
+    `<line x1="${x0L.toFixed(1)}" y1="${y0L.toFixed(1)}" x2="${x0R.toFixed(1)}" y2="${y0R.toFixed(1)}" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ax_${uid})"/>`,
+    `<line x1="${x0B.toFixed(1)}" y1="${y0B.toFixed(1)}" x2="${x0T.toFixed(1)}" y2="${y0T.toFixed(1)}" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ax_${uid})"/>`,
+    `<text x="${(x0R - 6).toFixed(1)}" y="${(y0R + 14).toFixed(1)}" font-size="13" font-style="italic" font-family="serif" fill="#0F172A">x</text>`,
+    `<text x="${(x0T - 14).toFixed(1)}" y="${(y0T + 12).toFixed(1)}" font-size="13" font-style="italic" font-family="serif" fill="#0F172A">y</text>`,
+    `<text x="${(ox0 - 13).toFixed(1)}" y="${(oy0 + 14).toFixed(1)}" font-size="12" font-style="italic" font-family="serif" fill="#0F172A">O</text>`
+  ];
+
+  const feRe = /\\foreach\s+\\([xy])(?:\/\\n[xy])?\s+in\s*\{([^}]+)\}/g;
+  let m;
+  while ((m = feRe.exec(tikzCode)) !== null) {
+    const axis = m[1];
+    for (const it of m[2].split(',').map(t => t.trim()).filter(Boolean)) {
+      const [valS, lblS] = it.includes('/') ? it.split('/', 2) : [it, it];
+      const v = parseFloat(valS.trim());
+      if (isNaN(v)) continue;
+      const lblC = escapeHtmlMathSafe(lblS.trim().replace(/\$/g, ''));
+      if (axis === 'x') {
+        const [tx, ty] = pt(v, 0);
+        elems.push(`<line x1="${tx.toFixed(1)}" y1="${(ty - 3).toFixed(1)}" x2="${tx.toFixed(1)}" y2="${(ty + 3).toFixed(1)}" stroke="#0F172A" stroke-width="1.2"/><text x="${tx.toFixed(1)}" y="${(ty + 15).toFixed(1)}" text-anchor="middle" font-size="11" font-family="serif" fill="#0F172A">${lblC}</text>`);
+      } else {
+        const [tx, ty] = pt(0, v);
+        elems.push(`<line x1="${(tx - 3).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(tx + 3).toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#0F172A" stroke-width="1.2"/><text x="${(tx - 7).toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="end" font-size="11" font-family="serif" fill="#0F172A">${lblC}</text>`);
+      }
+    }
+  }
+
+  const dashRe = /\\draw\[[^\]]*dashed[^\]]*\]([^;]+);/g;
+  while ((m = dashRe.exec(tikzCode)) !== null) {
+    const coords = [...m[1].matchAll(/\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)/g)];
+    if (coords.length >= 2) {
+      const ptsS = coords.map(c => {
+        const [px, py] = pt(parseFloat(c[1]), parseFloat(c[2]));
+        return `${px.toFixed(1)},${py.toFixed(1)}`;
+      }).join(' ');
+      elems.push(`<polyline points="${ptsS}" fill="none" stroke="#475569" stroke-width="1.1" stroke-dasharray="4,3"/>`);
+    }
+  }
+
+  const curveElems = [];
+  const plotRe = /\\draw\[([^\]]*)\][^;]*?plot\s*\(\s*\\x\s*,\s*/g;
+  while ((m = plotRe.exec(tikzCode)) !== null) {
+    const [expr] = extractBraceGroup(tikzCode, m.index + m[0].length);
+    if (!expr) continue;
+    const domM = /domain\s*=\s*([+-]?\d*\.?\d+)\s*:\s*([+-]?\d*\.?\d+)/.exec(m[1]);
+    const d1 = domM ? parseFloat(domM[1]) : xmin;
+    const d2 = domM ? parseFloat(domM[2]) : xmax;
+    const segs = [];
+    let curSeg = [], prevY = null;
+    for (let i = 0; i <= 260; i++) {
+      const xv = d1 + (d2 - d1) * (i / 260.0);
+      try {
+        const yv = Number(evalTikzExpr(expr, xv));
+        if (!Number.isFinite(yv) || Math.abs(yv) > Math.max(Math.abs(ymin), Math.abs(ymax)) * 8) throw new Error();
+        if (prevY !== null && Math.abs(yv - prevY) > spanY * 2.5) {
+          if (curSeg.length > 1) segs.push(curSeg);
+          curSeg = [];
+        }
+        const [px, py] = pt(xv, yv);
+        curSeg.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+        prevY = yv;
+      } catch (_) {
+        if (curSeg.length > 1) segs.push(curSeg);
+        curSeg = []; prevY = null;
+      }
+    }
+    if (curSeg.length > 1) segs.push(curSeg);
+    for (const seg of segs) {
+      curveElems.push(`<polyline points="${seg.join(' ')}" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`);
+    }
+  }
+
+  const [cx0, cy0] = pt(xmin, ymax);
+  return `<svg class="tikz-svg" viewBox="0 0 ${W} ${H}"><defs><marker id="ax_${uid}" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 L1.5,3 Z" fill="#0F172A"/></marker><clipPath id="clip_${uid}"><rect x="${cx0.toFixed(1)}" y="${cy0.toFixed(1)}" width="${usedW.toFixed(1)}" height="${usedH.toFixed(1)}"/></clipPath></defs>${elems.join('')}<g clip-path="url(#clip_${uid})">${curveElems.join('')}</g></svg>`;
+}
+
+function renderTikzBlock(tikzCode) {
+  return (tikzCode.includes('\\tkzTabInit') ? renderTkzTabHtml(tikzCode) : null)
+    || renderSimpleTikzPlotSvg(tikzCode)
+    || '<div class="tikz-fallback">⚠️ Hình vẽ TikZ phức tạp (chưa hỗ trợ trực tiếp trên trình duyệt).</div>';
+}
+
+function unwrapMacro(text, macroName, argIndexToKeep = 0, numArgs = 1) {
+  const re = new RegExp('\\\\' + macroName + '\\b', 'g');
+  let out = '', pos = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index < pos) continue;
+    out += text.slice(pos, m.index);
+    let cur = m.index + m[0].length;
+    [, cur] = extractBracketGroup(text, cur);
+    const args = [];
+    let ok = true;
+    for (let k = 0; k < numArgs; k++) {
+      let g;
+      [g, cur] = extractBraceGroup(text, cur);
+      if (g === null) { ok = false; break; }
+      args.push(g);
+    }
+    if (ok) {
+      out += args[argIndexToKeep];
+      pos = cur;
+      re.lastIndex = pos;
+    } else {
+      out += m[0];
+      pos = m.index + m[0].length;
+    }
+  }
+  out += text.slice(pos);
+  return out;
+}
+
+function parseExQuestions(rawText) {
+  const questions = [];
+  const cleaned = rawText.replace(/(^|[^\\])%.*/gm, '$1');
+  const exRe = /\\begin\{ex\}([\s\S]*?)\\end\{ex\}/g;
+  let m;
+  while ((m = exRe.exec(cleaned)) !== null) {
+    const block = m[1];
+    const choiceM = /\\(?:choice\*?|motcot|haicot|boncot)(?![a-zA-Z])/.exec(block);
+    if (!choiceM) continue;
+    const qText = block.slice(0, choiceM.index).trim();
+    let pos = choiceM.index + choiceM[0].length;
+    while (true) {
+      const [optB, newPos] = extractBracketGroup(block, pos);
+      if (optB === null) break;
+      pos = newPos;
+    }
+    const options = [];
+    let correctIdx = -1;
+    for (let idx = 0; idx < 4; idx++) {
+      let opt;
+      [opt, pos] = extractBraceGroup(block, pos);
+      if (opt === null) break;
+      let optC = opt.trim();
+      if (/\\True\b/.test(optC)) {
+        correctIdx = idx;
+        optC = optC.replace(/\\True\b/g, '').trim();
+      }
+      options.push(optC);
+    }
+    if (options.length !== 4 || correctIdx === -1) continue;
+
+    let solution = '';
+    const lgM = /\\loigiai\b/.exec(block.slice(pos));
+    if (lgM) {
+      let lp = pos + lgM.index + lgM[0].length;
+      while (true) {
+        const [lo, nlp] = extractBracketGroup(block, lp);
+        if (lo === null) break;
+        lp = nlp;
+      }
+      const [solT] = extractBraceGroup(block, lp);
+      if (solT !== null) solution = solT.trim();
+    }
+    questions.push({ question: qText, options, correct: correctIdx, solution });
+  }
+  return questions;
+}
+
+function latexToHtmlBody(text) {
+  if (!text) return '';
+  text = unwrapMacro(text, 'scalebox', 1, 2);
+  text = unwrapMacro(text, 'resizebox', 2, 3);
+  text = text.replace(/\\renewcommand\{.*?\}\{.*?\}/g, '');
+  text = text.replace(/\\(centering|noindent)\b/g, '');
+
+  const imM = /\\immini\b/.exec(text);
+  if (imM) {
+    const before = text.slice(0, imM.index).trim();
+    let cur = imM.index + imM[0].length;
+    [, cur] = extractBracketGroup(text, cur);
+    let leftP, rightP;
+    [leftP, cur] = extractBraceGroup(text, cur);
+    [rightP, cur] = extractBraceGroup(text, cur);
+    if (leftP !== null && rightP !== null) {
+      const after = text.slice(cur).trim();
+      const parts = [];
+      if (before) parts.push(latexToHtmlBody(before));
+      parts.push(`<div class="q-text-block">${latexToHtmlBody(leftP)}</div>`);
+      parts.push(`<div class="center-block">${latexToHtmlBody(rightP)}</div>`);
+      if (after) parts.push(`<div class="q-text-block">${latexToHtmlBody(after)}</div>`);
+      return parts.join('');
+    }
+  }
+
+  const placeholders = {};
+  let phCount = 0;
+  text = text.replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, (match) => {
+    const tok = `@@TIKZ_${phCount++}@@`;
+    placeholders[tok] = renderTikzBlock(match);
+    return tok;
+  });
+
+  // Tabular
+  let outTab = '', pos = 0;
+  const tabRe = /\\begin\{tabular\}/g;
+  let tm;
+  while ((tm = tabRe.exec(text)) !== null) {
+    if (tm.index < pos) continue;
+    outTab += text.slice(pos, tm.index);
+    const [, afterSpec] = extractBraceGroup(text, tm.index + tm[0].length);
+    const endM = /\\end\{tabular\}/.exec(text.slice(afterSpec));
+    if (!endM) {
+      outTab += text.slice(tm.index);
+      pos = text.length;
+      break;
+    }
+    const body = text.slice(afterSpec, afterSpec + endM.index).replace(/\\hline/g, '');
+    const rows = body.split('\\\\').map(r => r.trim()).filter(Boolean);
+    const htmlRows = rows.map(r => '<tr>' + r.split('&').map(c => `<td>${escapeHtmlMathSafe(c.trim())}</td>`).join('') + '</tr>').join('');
+    const tok = `@@TAB_${phCount++}@@`;
+    placeholders[tok] = `<div class="center-block"><table class="math-table">${htmlRows}</table></div>`;
+    outTab += tok;
+    pos = afterSpec + endM.index + endM[0].length;
+    tabRe.lastIndex = pos;
+  }
+  outTab += text.slice(pos);
+  text = outTab;
+
+  text = escapeHtmlMathSafe(text)
+    .replace(/\\begin\{center\}/g, '<div class="center-block">')
+    .replace(/\\end\{center\}/g, '</div>')
+    .replace(/\\\\/g, '<br>');
+
+  for (const [tok, val] of Object.entries(placeholders)) {
+    text = text.split(tok).join(val);
+  }
+  return text;
+}
+
+function typesetElement(el) {
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([el]).catch(() => {});
+  }
+}
+
+/* ============================================================================
+   5. SAMPLE LATEX QUESTIONS FOR QUICK TESTING
+   ============================================================================ */
+const SAMPLE_LATEX_DE = `\\begin{ex}
+Nghiệm của phương trình $\\dfrac{2x - 1}{3} = 5$ là
+\\choice
+{$x = 6$}
+{\\True $x = 8$}
+{$x = 7$}
+{$x = 9$}
+\\loigiai{
+Ta có $\\dfrac{2x - 1}{3} = 5 \\Leftrightarrow 2x - 1 = 15 \\Leftrightarrow 2x = 16 \\Leftrightarrow x = 8$.
+}
+\\end{ex}
+
+\\begin{ex}
+Cho hàm số $y = f(x)$ có bảng biến thiên như sau:
+\\begin{center}
+\\begin{tikzpicture}
+\\tkzTabInit[lgt=1.2,espcl=2]
+{$x$/0.8,$f'(x)$/0.8,$f(x)$/2}
+{$-\\infty$,$-1$,$1$,$+\\infty$}
+\\tkzTabLine{,+,0,-,0,+,}
+\\tkzTabVar{-/$-\\infty$,+/$3$,-/$-1$,+/$+\\infty$}
+\\end{tikzpicture}
+\\end{center}
+Hàm số đã cho đạt cực đại tại điểm nào dưới đây?
+\\choice
+{\\True $x = -1$}
+{$x = 1$}
+{$x = 3$}
+{$x = -2$}
+\\loigiai{
+Dựa vào bảng biến thiên, $f'(x)$ đổi dấu từ dương sang âm khi đi qua $x = -1$ nên hàm số đạt cực đại tại $x = -1$.
+}
+\\end{ex}
+
+\\begin{ex}
+Đường cong trong hình vẽ bên là đồ thị của hàm số nào dưới đây?
+\\begin{center}
+\\begin{tikzpicture}
+\\clip (-2.5,-1.5) rectangle (2.5,3.5);
+\\draw[->] (-2.5,0) -- (2.5,0);
+\\draw[->] (0,-1.5) -- (0,3.5);
+\\foreach \\x in {-1,1} {}
+\\foreach \\y in {1,2} {}
+\\draw[domain=-2:2] plot (\\x, {\\x^2 - 1});
+\\end{tikzpicture}
+\\end{center}
+\\choice
+{$y = x^2 + 1$}
+{$y = -x^2 + 1$}
+{\\True $y = x^2 - 1$}
+{$y = x^2 - 2x$}
+\\loigiai{
+Đồ thị là parabol có bề lõm hướng lên ($a > 0$) và đỉnh $I(0; -1)$, do đó hàm số là $y = x^2 - 1$.
+}
+\\end{ex}`;
+
+/* ============================================================================
+   6. TUG OF WAR CANVAS (HIGH-DPI + SMOOTH EASING + PROCEDURAL FALLBACK)
+   ============================================================================ */
+class TugOfWarRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.currentPos = 0;
+    this.targetPos = 0;
+    this.maxSteps = 5;
+    this.blueName = 'ĐỘI XANH';
+    this.redName = 'ĐỘI ĐỎ';
+    this.rafId = null;
+    this._loop = this._loop.bind(this);
+  }
+  start() {
+    if (!this.rafId) this.rafId = requestAnimationFrame(this._loop);
+  }
+  stop() {
+    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+  }
+  reset(maxSteps, blueName, redName) {
+    this.currentPos = 0;
+    this.targetPos = 0;
+    this.maxSteps = Math.max(1, maxSteps);
+    this.blueName = blueName;
+    this.redName = redName;
+  }
+  shiftRope(delta) {
+    this.targetPos = Math.max(-this.maxSteps, Math.min(this.maxSteps, this.targetPos + delta));
+  }
+  _loop() {
+    if (Math.abs(this.targetPos - this.currentPos) > 0.005) {
+      this.currentPos += (this.targetPos - this.currentPos) * 0.18;
+    }
+    this.draw();
+    this.rafId = requestAnimationFrame(this._loop);
+  }
+  draw() {
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) {
+      this.canvas.width = cw; this.canvas.height = ch;
+    }
+    const p = this.ctx;
+    p.save();
+    p.scale(dpr, dpr);
+    const w = rect.width, h = rect.height;
+    const cx = w / 2, horizonY = Math.floor(h * 0.56), groundY = Math.floor(h * 0.90);
+
+    // Sky
+    const sky = p.createLinearGradient(0, 0, w, 0);
+    sky.addColorStop(0.0, '#2563EB'); sky.addColorStop(0.22, '#93C5FD');
+    sky.addColorStop(0.5, '#EFF6FF'); sky.addColorStop(0.78, '#93C5FD'); sky.addColorStop(1.0, '#2563EB');
+    p.fillStyle = sky; p.fillRect(0, 0, w, horizonY);
+
+    // Radial spotlight glow
+    const glow = p.createRadialGradient(cx, horizonY - 14, 0, cx, horizonY - 14, w * 0.36);
+    glow.addColorStop(0.0, 'rgba(255,255,255,0.85)');
+    glow.addColorStop(1.0, 'rgba(255,255,255,0)');
+    p.fillStyle = glow; p.fillRect(0, 0, w, h);
+
+    // Floodlights
+    this._drawLights(p, 30, 12, 1);
+    this._drawLights(p, w - 104, 12, -1);
+
+    // Crowd
+    this._drawCrowd(p, w, horizonY);
+
+    // Floor
+    const floor = p.createLinearGradient(0, horizonY, 0, h);
+    floor.addColorStop(0.0, '#DBEAFE'); floor.addColorStop(0.35, '#F8FAFC'); floor.addColorStop(1.0, '#BFDBFE');
+    p.fillStyle = floor; p.fillRect(0, horizonY, w, h - horizonY);
+
+    // Center dashed line
+    p.save();
+    p.strokeStyle = 'rgba(37, 99, 235, 0.38)'; p.lineWidth = 3; p.setLineDash([8, 6]);
+    p.beginPath(); p.moveTo(cx, horizonY + 4); p.lineTo(cx, h - 6); p.stroke();
+
+    // Limit dotted lines
+    const maxShift = Math.floor(w * 0.16);
+    const shiftPx = (this.currentPos / this.maxSteps) * maxShift;
+    p.setLineDash([3, 5]);
+    p.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+    p.beginPath(); p.moveTo(cx - maxShift, horizonY + 6); p.lineTo(cx - maxShift, h - 8); p.stroke();
+    p.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+    p.beginPath(); p.moveTo(cx + maxShift, horizonY + 6); p.lineTo(cx + maxShift, h - 8); p.stroke();
+    p.restore();
+
+    // Sprite or procedural students
+    const spr = GameSprites.keo_co;
+    if (spr) {
+      const maxW = w * 0.66, maxH = h * 0.82;
+      const sc = Math.min(maxW / spr.width, maxH / spr.height);
+      const sw = spr.width * sc, sh = spr.height * sc;
+      const ix = cx - sw / 2 + shiftPx, iy = groundY - sh + 4;
+      p.fillStyle = 'rgba(30, 58, 138, 0.11)';
+      p.beginPath(); p.ellipse(ix + sw * 0.5, groundY, sw * 0.45, 9, 0, 0, Math.PI * 2); p.fill();
+      p.drawImage(spr, ix, iy, sw, sh);
+    } else {
+      const sf = Math.max(0.85, Math.min(1.4, h / 160));
+      p.save();
+      p.translate(cx + shiftPx, groundY);
+      p.scale(sf, sf);
+      p.fillStyle = 'rgba(30, 58, 138, 0.11)';
+      p.beginPath(); p.ellipse(0, 0, 245, 8, 0, 0, Math.PI * 2); p.fill();
+      p.strokeStyle = '#334155'; p.lineWidth = 5; p.lineCap = 'round';
+      p.beginPath(); p.moveTo(-265, -54); p.lineTo(265, -54); p.stroke();
+      [-84, -148, -212].forEach((bx, i) => this._drawStudent(p, bx, 0, -54, true, i === 1));
+      [84, 148, 212].forEach((rx, i) => this._drawStudent(p, rx, 0, -54, false, i === 1));
+      this._drawBow(p, 0, -54);
+      p.restore();
+    }
+
+    // Team Corner Banners
+    this._drawBanner(p, w, h, true, this.blueName);
+    this._drawBanner(p, w, h, false, this.redName);
+    p.restore();
+  }
+  _drawLights(p, x, y, tilt) {
+    p.save();
+    const g = p.createRadialGradient(x + 36, y + 14, 0, x + 36, y + 14, 65);
+    g.addColorStop(0, 'rgba(255,255,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    p.fillStyle = g; p.beginPath(); p.ellipse(x + 36, y + 14, 62, 42, 0, 0, Math.PI * 2); p.fill();
+    p.fillStyle = '#FFFFFF';
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 5; c++) {
+        p.beginPath(); p.arc(x + c * 14 + 4, y + r * 11 + c * 2 * tilt + 4, 4, 0, Math.PI * 2); p.fill();
+      }
+    }
+    p.restore();
+  }
+  _drawCrowd(p, w, hy) {
+    p.save();
+    p.fillStyle = 'rgba(59, 130, 246, 0.20)';
+    p.fillRect(0, hy - 32, w, 32);
+    p.fillStyle = 'rgba(37, 99, 235, 0.24)';
+    for (let x = 12; x < w - 12; x += 34) {
+      if (Math.abs(x - w / 2) / (w / 2) < 0.26) continue;
+      const headY = hy - 34 - (x % 3) * 4;
+      p.beginPath(); p.arc(x + 6.5, headY + 6.5, 6.5, 0, Math.PI * 2); p.fill();
+      p.beginPath(); p.roundRect(x - 4, headY + 12, 20, 24, 6); p.fill();
+    }
+    p.restore();
+  }
+  _drawBanner(p, w, h, isBlue, text) {
+    p.save();
+    const bw = Math.min(196, w * 0.22), bh = 40;
+    const g = p.createLinearGradient(0, h - bh, 0, h);
+    p.beginPath();
+    if (isBlue) {
+      p.moveTo(0, h - bh); p.lineTo(bw - 22, h - bh); p.lineTo(bw, h); p.lineTo(0, h);
+      g.addColorStop(0, '#2563EB'); g.addColorStop(1, '#1E3A8A');
+      p.strokeStyle = '#60A5FA';
+    } else {
+      p.moveTo(w - bw + 22, h - bh); p.lineTo(w, h - bh); p.lineTo(w, h); p.lineTo(w - bw, h);
+      g.addColorStop(0, '#EF4444'); g.addColorStop(1, '#991B1B');
+      p.strokeStyle = '#FCA5A5';
+    }
+    p.closePath();
+    p.fillStyle = g; p.fill();
+    p.lineWidth = 2.5; p.stroke();
+    p.fillStyle = '#FFFFFF';
+    p.font = '800 15px "Segoe UI", sans-serif';
+    p.textAlign = 'center'; p.textBaseline = 'middle';
+    const tx = isBlue ? (bw - 18) / 2 : w - (bw - 18) / 2;
+    p.fillText(text, tx, h - bh / 2);
+    p.restore();
+  }
+  _drawBow(p, x, y) {
+    p.save();
+    p.fillStyle = '#EF4444'; p.strokeStyle = '#991B1B'; p.lineWidth = 2;
+    for (const s of [-1, 1]) {
+      p.beginPath(); p.moveTo(x, y); p.bezierCurveTo(x + 18 * s, y - 14, x + 20 * s, y + 10, x, y); p.fill(); p.stroke();
+    }
+    p.strokeStyle = '#DC2626'; p.lineWidth = 4; p.lineCap = 'round';
+    p.beginPath(); p.moveTo(x - 2, y + 2); p.lineTo(x - 9, y + 18); p.moveTo(x + 2, y + 2); p.lineTo(x + 9, y + 18); p.stroke();
+    p.fillStyle = '#EF4444'; p.strokeStyle = '#991B1B'; p.lineWidth = 1.5;
+    p.beginPath(); p.arc(x, y, 4, 0, Math.PI * 2); p.fill(); p.stroke();
+    p.restore();
+  }
+  _drawStudent(p, x, gy, ry, isBlue, isGirl) {
+    const d = isBlue ? 1 : -1;
+    const shirt = isBlue ? '#2563EB' : '#DC2626';
+    const pants = isBlue ? '#1D4ED8' : '#B91C1C';
+    const shoe = isGirl ? '#F472B6' : '#334155';
+    const skin = '#FDE6D2', hair = '#3E2723';
+    const hx = x - 8 * d, hy = gy - 36;
+    p.save();
+    p.strokeStyle = isGirl ? skin : pants; p.lineWidth = 11; p.lineCap = 'round';
+    p.beginPath(); p.moveTo(hx, hy); p.lineTo(x + 10 * d, gy - 5); p.moveTo(hx - 4 * d, hy); p.lineTo(x - 14 * d, gy - 5); p.stroke();
+    p.fillStyle = shoe; p.strokeStyle = '#1E293B'; p.lineWidth = 1.5;
+    p.beginPath(); p.roundRect(x + 4 * d - 6, gy - 9, 18, 9, 4); p.fill(); p.stroke();
+    p.beginPath(); p.roundRect(x - 16 * d - 6, gy - 9, 18, 9, 4); p.fill(); p.stroke();
+
+    p.save(); p.translate(hx, hy); p.rotate((-14 * d * Math.PI) / 180);
+    p.fillStyle = shirt; p.strokeStyle = '#1E293B'; p.lineWidth = 2;
+    p.beginPath(); p.roundRect(-12, -38, 24, 40, 8); p.fill(); p.stroke();
+    if (isGirl) {
+      p.fillStyle = pants; p.beginPath(); p.moveTo(-12, -4); p.lineTo(12, -4); p.lineTo(18, 14); p.lineTo(-18, 14); p.closePath(); p.fill(); p.stroke();
+    }
+    p.fillStyle = '#EF4444'; p.strokeStyle = '#991B1B'; p.lineWidth = 1.2;
+    p.beginPath(); p.moveTo(-10, -37); p.lineTo(10, -37); p.lineTo(4 * d, -22); p.closePath(); p.fill(); p.stroke();
+    p.restore();
+
+    p.strokeStyle = shirt; p.lineWidth = 9; p.lineCap = 'round';
+    p.beginPath(); p.moveTo(hx - 6 * d, hy - 28); p.lineTo(x + 26 * d, ry); p.stroke();
+    p.fillStyle = skin; p.strokeStyle = '#1E293B'; p.lineWidth = 1.5;
+    p.beginPath(); p.arc(x + 26 * d, ry, 5, 0, Math.PI * 2); p.fill(); p.stroke();
+
+    const headX = hx - 12 * d, headY = hy - 56;
+    if (isGirl) {
+      p.fillStyle = hair; p.beginPath(); p.ellipse(headX - 22 * d, headY + 5, 7, 11, 0, 0, Math.PI * 2); p.fill();
+    }
+    p.fillStyle = skin; p.strokeStyle = '#1E293B'; p.lineWidth = 1.8;
+    p.beginPath(); p.arc(headX, headY, 16, 0, Math.PI * 2); p.fill(); p.stroke();
+    p.fillStyle = hair; p.beginPath(); p.arc(headX, headY - 2, 17, Math.PI, 0); p.closePath(); p.fill();
+    p.fillStyle = '#1E293B'; p.beginPath(); p.arc(headX + 4 * d, headY, 2, 0, Math.PI * 2); p.fill();
+    p.fillStyle = '#FDA4AF'; p.beginPath(); p.ellipse(headX + 2 * d, headY + 6, 3, 2, 0, 0, Math.PI * 2); p.fill();
+    p.restore();
+  }
+}
+
+/* ============================================================================
+   7. CELEBRATION CANVAS (3 MODES + CONFETTI + TROPHY + SPRITES/FALLBACK)
+   ============================================================================ */
+class CelebrationRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.particles = [];
+    this.resultMode = 'draw';
+    this.blueName = 'Đội Xanh';
+    this.redName = 'Đội Đỏ';
+    this.blueScore = 0;
+    this.redScore = 0;
+    this.drawCount = 0;
+    this.rafId = null;
+    this._loop = this._loop.bind(this);
+  }
+  show(blueName, redName, blueScore, redScore, drawCount) {
+    this.blueName = blueName;
+    this.redName = redName;
+    this.blueScore = blueScore;
+    this.redScore = redScore;
+    this.drawCount = drawCount;
+    this.resultMode = blueScore > redScore ? 'blue' : (redScore > blueScore ? 'red' : 'draw');
+    const colors = ['#EF4444', '#3B82F6', '#22C55E', '#FACC15', '#A855F7', '#F97316', '#06B6D4'];
+    const w = Math.max(window.innerWidth, 1200), h = Math.max(window.innerHeight, 750);
+    this.particles = Array.from({ length: 95 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h * 1.5 - h * 0.5,
+      vy: 1.8 + Math.random() * 2.7,
+      vx: -1.2 + Math.random() * 2.4,
+      sz: 10 + Math.random() * 8,
+      ang: Math.random() * 360,
+      va: -5 + Math.random() * 10,
+      col: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    if (!this.rafId) this.rafId = requestAnimationFrame(this._loop);
+  }
+  stop() {
+    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+  }
+  _loop() {
+    const w = Math.max(window.innerWidth, 900), h = Math.max(window.innerHeight, 600);
+    for (const pt of this.particles) {
+      pt.y += pt.vy; pt.x += pt.vx; pt.ang = (pt.ang + pt.va) % 360;
+      if (pt.y > h + 20) { pt.y = -20; pt.x = Math.random() * w; }
+    }
+    this.draw();
+    this.rafId = requestAnimationFrame(this._loop);
+  }
+  draw() {
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) {
+      this.canvas.width = cw; this.canvas.height = ch;
+    }
+    const p = this.ctx;
+    p.save();
+    p.scale(dpr, dpr);
+    const w = rect.width, h = rect.height, cx = w / 2;
+
+    // Background gradient
+    const bg = p.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0.0, '#FFFFFF'); bg.addColorStop(0.72, '#F8FBFF'); bg.addColorStop(1.0, '#E0F2FE');
+    p.fillStyle = bg; p.fillRect(0, 0, w, h);
+
+    // Bottom waves
+    for (const [y1, y2, col] of [[0.86, 0.96, '#BAE6FD'], [0.91, 1.0, '#7DD3FC']]) {
+      p.beginPath();
+      p.moveTo(0, h * y1);
+      p.bezierCurveTo(w * 0.28, h * y2, w * 0.72, h * y2, w, h * y1);
+      p.lineTo(w, h); p.lineTo(0, h); p.closePath();
+      p.fillStyle = col; p.fill();
+    }
+
+    // Confetti
+    for (const pt of this.particles) {
+      p.save(); p.translate(pt.x, pt.y); p.rotate((pt.ang * Math.PI) / 180);
+      p.fillStyle = pt.col;
+      p.beginPath(); p.roundRect(-pt.sz / 2, -pt.sz * 0.28, pt.sz, pt.sz * 0.56, 2); p.fill();
+      p.restore();
+    }
+
+    // Header (Trophy + Sunbeams + Laurel + Ribbon)
+    this._drawHeader(p, cx, h);
+
+    // Scoreboard
+    const sbW = Math.max(310, Math.min(420, w * 0.30));
+    const sbH = Math.max(170, Math.min(225, h * 0.28));
+    const sbX = cx - sbW / 2, sbY = h * 0.46;
+    this._drawScoreboard(p, sbX, sbY, sbW, sbH);
+
+    // Left & Right Teams
+    const m = 16, th = Math.min(h * 0.47, 360), gy = h * 0.87;
+    const bHappy = this.resultMode === 'blue' || this.resultMode === 'draw';
+    const rHappy = this.resultMode === 'red' || this.resultMode === 'draw';
+    const bSpr = bHappy ? GameSprites.xanh_thang : GameSprites.xanh_thua;
+    const rSpr = rHappy ? GameSprites.do_thang : GameSprites.do_thua;
+    this._drawTeam(p, m, gy - th, Math.max(120, sbX - m * 2), th, bSpr, true, bHappy);
+    this._drawTeam(p, sbX + sbW + m, gy - th, Math.max(120, w - (sbX + sbW) - m * 2), th, rSpr, false, rHappy);
+
+    p.restore();
+  }
+  _drawStar(p, cx, cy, rOut, fillC, strokeC) {
+    p.save();
+    p.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? rOut : rOut * 0.44;
+      const a = ((-90 + i * 36) * Math.PI) / 180;
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+      if (i === 0) p.moveTo(x, y); else p.lineTo(x, y);
+    }
+    p.closePath();
+    p.fillStyle = fillC; p.fill();
+    p.strokeStyle = strokeC; p.lineWidth = 2; p.lineJoin = 'round'; p.stroke();
+    p.restore();
+  }
+  _drawHeader(p, cx, h) {
+    p.save();
+    const sc = Math.max(0.72, Math.min(1.18, h / 760));
+    p.translate(cx, h * 0.20);
+    p.scale(sc, sc);
+
+    // Sunbeams
+    const rg = p.createRadialGradient(0, -32, 0, 0, -32, 230);
+    rg.addColorStop(0.0, 'rgba(253, 224, 71, 0.82)');
+    rg.addColorStop(0.55, 'rgba(253, 224, 71, 0.31)');
+    rg.addColorStop(1.0, 'rgba(253, 224, 71, 0)');
+    p.fillStyle = rg;
+    for (let deg = -155; deg < -20; deg += 18) {
+      const r1 = ((deg - 5) * Math.PI) / 180, r2 = ((deg + 5) * Math.PI) / 180;
+      p.beginPath(); p.moveTo(0, -25);
+      p.lineTo(230 * Math.cos(r1), -25 + 230 * Math.sin(r1));
+      p.lineTo(230 * Math.cos(r2), -25 + 230 * Math.sin(r2));
+      p.closePath(); p.fill();
+    }
+
+    // Laurel wreaths
+    for (const side of [-1, 1]) {
+      p.save(); p.scale(side, 1);
+      p.strokeStyle = '#D97706'; p.lineWidth = 5; p.lineCap = 'round';
+      p.beginPath(); p.moveTo(185, 20); p.bezierCurveTo(220, -20, 225, -75, 195, -118); p.stroke();
+      p.fillStyle = '#FBBF24'; p.strokeStyle = '#B45309'; p.lineWidth = 1.5;
+      const leaves = [[198, -2, -25], [208, -24, -40], [213, -48, -55], [212, -72, -70], [206, -94, -85], [195, -112, -100]];
+      for (const [lx, ly, ang] of leaves) {
+        for (const da of [-26, 26]) {
+          p.save(); p.translate(lx, ly); p.rotate(((ang + da) * Math.PI) / 180);
+          p.beginPath(); p.ellipse(0, -5, 6, 11, 0, 0, Math.PI * 2); p.fill(); p.stroke();
+          p.restore();
+        }
+      }
+      p.restore();
+    }
+
+    // Trophy Cup
+    p.save(); p.translate(0, -68);
+    for (const [penC, pw] of [['#D97706', 9], ['#FDE047', 4]]) {
+      p.strokeStyle = penC; p.lineWidth = pw; p.lineCap = 'round';
+      p.beginPath(); p.ellipse(-59, -24, 23, 28, 0, Math.PI / 2, Math.PI * 1.5); p.stroke();
+      p.beginPath(); p.ellipse(59, -24, 23, 28, 0, -Math.PI / 2, Math.PI / 2); p.stroke();
+    }
+    const cg = p.createLinearGradient(-55, -60, 55, 35);
+    cg.addColorStop(0.0, '#FEF08A'); cg.addColorStop(0.35, '#FACC15');
+    cg.addColorStop(0.75, '#F59E0B'); cg.addColorStop(1.0, '#D97706');
+    p.beginPath(); p.moveTo(-56, -62); p.lineTo(56, -62);
+    p.bezierCurveTo(56, -6, 36, 26, 0, 32); p.bezierCurveTo(-36, 26, -56, -6, -56, -62); p.closePath();
+    p.fillStyle = cg; p.fill(); p.strokeStyle = '#B45309'; p.lineWidth = 3; p.stroke();
+    p.fillStyle = '#FEF08A'; p.beginPath(); p.roundRect(-60, -68, 120, 12, 6); p.fill(); p.stroke();
+    p.fillStyle = cg; p.fillRect(-12, 30, 24, 24); p.strokeRect(-12, 30, 24, 24);
+    p.beginPath(); p.roundRect(-34, 48, 68, 14, 6); p.fill(); p.stroke();
+    this._drawStar(p, 0, -20, 22, '#FDE047', '#B45309');
+    p.restore();
+
+    const cfg = {
+      blue: ['#38BDF8', '#1D4ED8', '#1E3A8A', '#2563EB', 'CHIẾN THẮNG', this.blueName, '#1E3A8A'],
+      red: ['#F87171', '#DC2626', '#991B1B', '#B91C1C', 'CHIẾN THẮNG', this.redName, '#991B1B'],
+      draw: ['#34D399', '#059669', '#065F46', '#0D9488', 'HÒA NHAU', 'CÙNG VUI!', '#065F46']
+    }[this.resultMode];
+    const [rt, rb, rbd, rtail, btitle, subT, subC] = cfg;
+
+    // Ribbon tails
+    p.fillStyle = rtail; p.strokeStyle = rbd; p.lineWidth = 3;
+    p.beginPath(); p.moveTo(-205, 16); p.lineTo(-295, 28); p.lineTo(-262, 62); p.lineTo(-290, 98); p.lineTo(-185, 74); p.closePath(); p.fill(); p.stroke();
+    p.beginPath(); p.moveTo(205, 16); p.lineTo(295, 28); p.lineTo(262, 62); p.lineTo(290, 98); p.lineTo(185, 74); p.closePath(); p.fill(); p.stroke();
+
+    // Yellow winner plaque
+    const pg = p.createLinearGradient(0, 62, 0, 124);
+    pg.addColorStop(0, '#FEF9C3'); pg.addColorStop(1, '#FDE047');
+    p.fillStyle = pg; p.strokeStyle = '#F59E0B'; p.lineWidth = 3.5;
+    p.beginPath(); p.roundRect(-135, 62, 270, 58, 20); p.fill(); p.stroke();
+    p.fillStyle = subC; p.font = '800 26px "Segoe UI", sans-serif';
+    p.textAlign = 'center'; p.textBaseline = 'middle';
+    p.fillText(subT, 0, 96);
+
+    // Main curved ribbon
+    p.beginPath(); p.moveTo(-225, -4); p.quadraticCurveTo(0, -34, 225, -4);
+    p.lineTo(212, 74); p.quadraticCurveTo(0, 46, -212, 74); p.closePath();
+    const rgr = p.createLinearGradient(0, -30, 0, 74);
+    rgr.addColorStop(0, rt); rgr.addColorStop(1, rb);
+    p.fillStyle = rgr; p.fill(); p.strokeStyle = rbd; p.lineWidth = 3.5; p.stroke();
+
+    // Outlined Gold Title
+    p.font = '900 44px "Segoe UI", sans-serif';
+    p.textAlign = 'center'; p.textBaseline = 'middle';
+    p.lineWidth = 9; p.strokeStyle = '#78350F'; p.lineJoin = 'round';
+    p.strokeText(btitle, 0, 30);
+    const tg = p.createLinearGradient(0, 6, 0, 48);
+    tg.addColorStop(0.0, '#FEF08A'); tg.addColorStop(0.55, '#FACC15'); tg.addColorStop(1.0, '#F59E0B');
+    p.fillStyle = tg;
+    p.fillText(btitle, 0, 30);
+    p.restore();
+  }
+  _drawScoreboard(p, x, y, w, h) {
+    p.save();
+    p.fillStyle = 'rgba(30, 58, 138, 0.14)';
+    p.beginPath(); p.roundRect(x, y + 6, w, h, 24); p.fill();
+    const bc = { blue: '#38BDF8', red: '#F87171', draw: '#34D399' }[this.resultMode];
+    const cg = p.createLinearGradient(x, y, x, y + h);
+    cg.addColorStop(0, '#FFFFFF'); cg.addColorStop(1, '#F8FBFF');
+    p.fillStyle = cg; p.strokeStyle = bc; p.lineWidth = 4;
+    p.beginPath(); p.roundRect(x, y, w, h, 24); p.fill(); p.stroke();
+
+    this._drawStar(p, x + 2, y + h / 2 + 4, 17, '#FACC15', '#D97706');
+    this._drawStar(p, x + w - 2, y + h / 2 + 4, 17, '#FACC15', '#D97706');
+
+    const hw = w * 0.38;
+    p.textAlign = 'center'; p.textBaseline = 'middle';
+    p.font = '800 18px "Segoe UI", sans-serif';
+    p.fillStyle = '#1D4ED8'; p.fillText(this.blueName, x + 14 + hw / 2, y + 32);
+    p.fillStyle = '#DC2626'; p.fillText(this.redName, x + w - 14 - hw / 2, y + 32);
+
+    p.font = '900 56px "Segoe UI", sans-serif';
+    p.fillStyle = '#1E40AF'; p.fillText(String(this.blueScore), x + 14 + hw / 2, y + h * 0.54);
+    p.fillStyle = '#DC2626'; p.fillText(String(this.redScore), x + w - 14 - hw / 2, y + h * 0.54);
+
+    // VS Lightning Bolt
+    const vx = x + w / 2, vy = y + h * 0.48;
+    p.fillStyle = '#FDE047'; p.strokeStyle = '#C2410C'; p.lineWidth = 2;
+    p.beginPath();
+    p.moveTo(vx + 16, vy - 46); p.lineTo(vx - 18, vy + 2); p.lineTo(vx - 2, vy + 2);
+    p.lineTo(vx - 16, vy + 46); p.lineTo(vx + 20, vy - 4); p.lineTo(vx + 3, vy - 4);
+    p.closePath(); p.fill(); p.stroke();
+
+    p.font = '900 32px "Segoe UI", sans-serif';
+    p.lineWidth = 6; p.strokeStyle = '#9A3412'; p.lineJoin = 'round';
+    p.strokeText('VS', vx, vy + 2);
+    const vg = p.createLinearGradient(0, vy - 18, 0, vy + 14);
+    vg.addColorStop(0, '#FEF08A'); vg.addColorStop(1, '#F59E0B');
+    p.fillStyle = vg; p.fillText('VS', vx, vy + 2);
+
+    p.fillStyle = '#0F172A'; p.font = '800 16px "Segoe UI", sans-serif';
+    p.fillText(`(Hòa: ${this.drawCount} câu)`, vx, y + h - 22);
+    p.restore();
+  }
+  _drawTeam(p, x, y, w, h, spr, isBlue, happy) {
+    p.save();
+    if (spr) {
+      const sc = Math.min(w / spr.width, h / spr.height);
+      const sw = spr.width * sc, sh = spr.height * sc;
+      const px = x + (w - sw) / 2, py = y + h - sh;
+      p.fillStyle = 'rgba(30, 58, 138, 0.11)';
+      p.beginPath(); p.ellipse(px + sw / 2, y + h - 4, Math.max(10, sw / 2 - 14), 8, 0, 0, Math.PI * 2); p.fill();
+      p.drawImage(spr, px, py, sw, sh);
+    } else {
+      const shirt = isBlue ? '#2563EB' : '#DC2626', pants = isBlue ? '#1D4ED8' : '#B91C1C';
+      const step = w / 5.6, by = y + h - 12, s = Math.max(0.7, Math.min(1.25, step / 62));
+      for (let i = 0; i < 5; i++) {
+        p.save(); p.translate(x + step * (i + 0.8), by); p.scale(s, s);
+        p.strokeStyle = pants; p.lineWidth = 10; p.lineCap = 'round';
+        p.beginPath(); p.moveTo(-8, -36); p.lineTo(-12, -4); p.moveTo(8, -36); p.lineTo(12, -4); p.stroke();
+        p.fillStyle = shirt; p.strokeStyle = '#1E293B'; p.lineWidth = 2;
+        p.beginPath(); p.roundRect(-15, -76, 30, 44, 8); p.fill(); p.stroke();
+        p.fillStyle = '#EF4444'; p.beginPath(); p.moveTo(-10, -75); p.lineTo(10, -75); p.lineTo(0, -58); p.closePath(); p.fill();
+        p.strokeStyle = shirt; p.lineWidth = 8;
+        p.beginPath();
+        if (happy) { p.moveTo(-14, -68); p.lineTo(-26, -104); p.moveTo(14, -68); p.lineTo(26, -104); }
+        else { p.moveTo(-14, -66); p.lineTo(8, -56); p.moveTo(14, -66); p.lineTo(-8, -56); }
+        p.stroke();
+        p.fillStyle = '#FDE6D2'; p.strokeStyle = '#1E293B'; p.lineWidth = 2;
+        p.beginPath(); p.arc(0, -93, 17, 0, Math.PI * 2); p.fill(); p.stroke();
+        p.fillStyle = '#3E2723'; p.beginPath(); p.arc(0, -95, 18, Math.PI, 0); p.closePath(); p.fill();
+        p.strokeStyle = '#1E293B'; p.lineWidth = 2;
+        p.beginPath();
+        if (happy) {
+          p.arc(-6, -93, 3, Math.PI, 0); p.stroke();
+          p.beginPath(); p.arc(6, -93, 3, Math.PI, 0); p.stroke();
+          p.beginPath(); p.arc(0, -86, 5, 0, Math.PI); p.stroke();
+        } else {
+          p.moveTo(-9, -94); p.lineTo(-3, -94); p.moveTo(3, -94); p.lineTo(9, -94); p.stroke();
+          p.beginPath(); p.arc(0, -81, 5, Math.PI, 0); p.stroke();
+        }
+        p.restore();
+      }
+    }
+    p.restore();
+  }
+}
+
+/* ============================================================================
+   8. CUSTOM MESSAGE / CONFIRM MODAL (NO alert() OR confirm())
+   ============================================================================ */
+let _msgOkCb = null;
+function showModalMessage(title, text, isConfirm = false, onOk = null) {
+  document.getElementById('msgModalTitle').textContent = title;
+  document.getElementById('msgModalBody').textContent = text;
+  document.getElementById('msgModalCancel').classList.toggle('hidden', !isConfirm);
+  _msgOkCb = onOk;
+  document.getElementById('msgModal').classList.remove('hidden');
+}
+document.getElementById('msgModalOk').addEventListener('click', () => {
+  document.getElementById('msgModal').classList.add('hidden');
+  if (_msgOkCb) { const cb = _msgOkCb; _msgOkCb = null; cb(); }
+});
+document.getElementById('msgModalCancel').addEventListener('click', () => {
+  document.getElementById('msgModal').classList.add('hidden');
+  _msgOkCb = null;
+});
+
+/* ============================================================================
+   9. PEERJS HOST MANAGER (SERVERLESS 1-DEVICE-PER-TEAM CONTROLLER)
+   ============================================================================ */
+class HostPeerManager {
+  constructor(onConnChange, onAnswer) {
+    this.onConnChange = onConnChange;
+    this.onAnswer = onAnswer;
+    this.roomId = Math.random().toString(36).slice(2, 8);
+    this.sessionId = Math.random().toString(16).slice(2, 10);
+    this.slots = { blue: null, red: null }; // { deviceId, conn }
+    this.state = {
+      phase: 'ready', q_index: 0, q_total: 0, time_left: 15,
+      blue_name: 'ĐỘI XANH', red_name: 'ĐỘI ĐỎ',
+      blue_choice: null, red_choice: null,
+      correct_idx: null, blue_score: 0, red_score: 0
+    };
+    this.peer = null;
+    this._initPeer();
+  }
+  _initPeer() {
+    if (typeof Peer === 'undefined') return;
+    try {
+      this.peer = new Peer(`keoco-${this.roomId}`);
+      this.peer.on('connection', (conn) => {
+        conn.on('data', (msg) => this._handleMessage(conn, msg));
+        conn.on('close', () => this._handleDisconnect(conn));
+      });
+    } catch (e) {}
+  }
+  _handleMessage(conn, msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'claim') {
+      const { team, session, device_id } = msg;
+      if ((team !== 'blue' && team !== 'red') || !device_id) {
+        conn.send({ type: 'claim_result', ok: false, error: 'Yêu cầu không hợp lệ.' });
+        return;
+      }
+      if (session !== this.sessionId) {
+        conn.send({ type: 'claim_result', ok: false, error: 'Mã QR này đã hết hạn. Hãy quét lại mã QR mới!' });
+        return;
+      }
+      const other = team === 'blue' ? 'red' : 'blue';
+      if (this.slots[other] && this.slots[other].deviceId === device_id) {
+        conn.send({ type: 'claim_result', ok: false, error: 'Điện thoại này đang kết nối ở đội đối thủ! Mỗi máy chỉ vào được 1 đội.' });
+        return;
+      }
+      if (this.slots[team] && this.slots[team].deviceId !== device_id) {
+        const tname = team === 'blue' ? this.state.blue_name : this.state.red_name;
+        conn.send({ type: 'claim_result', ok: false, error: `${tname} đã có 1 điện thoại kết nối (giới hạn 1 máy/đội).` });
+        return;
+      }
+      this.slots[team] = { deviceId: device_id, conn };
+      conn.send({ type: 'claim_result', ok: true });
+      this._sendStateTo(team);
+      this.onConnChange(team, true);
+    } else if (msg.type === 'answer') {
+      const { team, session, device_id, choice } = msg;
+      if ((team !== 'blue' && team !== 'red') || ![0, 1, 2, 3].includes(choice)) return;
+      if (session !== this.sessionId) return;
+      if (!this.slots[team] || this.slots[team].deviceId !== device_id) return;
+      if (this.state.phase !== 'playing') return;
+      const key = team === 'blue' ? 'blue_choice' : 'red_choice';
+      if (this.state[key] === null) {
+        this.state[key] = choice;
+        conn.send({ type: 'answer_ack', ok: true, q_index: this.state.q_index });
+        this.onAnswer(team, choice);
+      }
+    }
+  }
+  _handleDisconnect(conn) {
+    for (const team of ['blue', 'red']) {
+      if (this.slots[team] && this.slots[team].conn === conn) {
+        this.slots[team] = null;
+        this.onConnChange(team, false);
+      }
+    }
+  }
+  isConnected(team) { return Boolean(this.slots[team]); }
+  kickTeam(team) {
+    if (this.slots[team]) {
+      try {
+        this.slots[team].conn.send({ type: 'kicked', reason: 'Giáo viên đã ngắt kết nối máy này để đổi điện thoại khác.' });
+        this.slots[team].conn.close();
+      } catch (e) {}
+      this.slots[team] = null;
+      this.onConnChange(team, false);
+    }
+  }
+  newSession() {
+    this.sessionId = Math.random().toString(16).slice(2, 10);
+    for (const team of ['blue', 'red']) {
+      if (this.slots[team]) {
+        try {
+          this.slots[team].conn.send({ type: 'kicked', reason: 'Trận đấu mới đã được tạo. Hãy quét lại mã QR mới!' });
+          this.slots[team].conn.close();
+        } catch (e) {}
+        this.slots[team] = null;
+        this.onConnChange(team, false);
+      }
+    }
+  }
+  getJoinUrl(team) {
+    const base = location.protocol === 'file:'
+      ? 'https://YOUR_USERNAME.github.io/YOUR_REPO/index.html'
+      : `${location.origin}${location.pathname}`;
+    return `${base}?role=phone&room=${this.roomId}&team=${team}&s=${this.sessionId}`;
+  }
+  updateState(patch) {
+    Object.assign(this.state, patch);
+    this._sendStateTo('blue');
+    this._sendStateTo('red');
+  }
+  _sendStateTo(team) {
+    const slot = this.slots[team];
+    if (!slot || !slot.conn || !slot.conn.open) return;
+    try {
+      slot.conn.send({
+        type: 'state',
+        phase: this.state.phase,
+        q_index: this.state.q_index,
+        q_total: this.state.q_total,
+        time_left: this.state.time_left,
+        team_name: team === 'blue' ? this.state.blue_name : this.state.red_name,
+        my_choice: team === 'blue' ? this.state.blue_choice : this.state.red_choice,
+        correct_idx: this.state.correct_idx,
+        blue_score: this.state.blue_score,
+        red_score: this.state.red_score
+      });
+    } catch (e) {}
+  }
+}
+
+/* ============================================================================
+   10. PHONE CONTROLLER MODE (?role=phone)
+   ============================================================================ */
+function startPhoneControllerMode(params) {
+  const team = params.get('team') === 'red' ? 'red' : 'blue';
+  const room = params.get('room') || '';
+  const session = params.get('s') || '';
+  const LETTERS = ['A', 'B', 'C', 'D'];
+
+  const appEl = document.getElementById('phoneApp');
+  appEl.classList.remove('hidden');
+  appEl.classList.add(team);
+  document.getElementById('pTeamTitle').textContent = team === 'blue' ? 'ĐỘI XANH' : 'ĐỘI ĐỎ';
+
+  let devId = localStorage.getItem('keo_co_dev_id');
+  if (!devId) {
+    devId = 'd_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('keo_co_dev_id', devId);
+  }
+
+  let lockedOut = false, sending = false, localChosenQ = -1, localChoice = null, conn = null;
+
+  function showError(title, msg) {
+    lockedOut = true;
+    document.getElementById('errTitle').textContent = title;
+    document.getElementById('errMsg').textContent = msg;
+    document.getElementById('errOverlay').style.display = 'flex';
+  }
+  function setButtons(enabled, chosenIdx, correctIdx) {
+    for (let i = 0; i < 4; i++) {
+      const b = document.getElementById('pb' + i);
+      b.disabled = !enabled;
+      b.className = 'phone-btn';
+      if (correctIdx !== null && correctIdx !== undefined && i === correctIdx) b.classList.add('correct');
+      else if (chosenIdx !== null && chosenIdx !== undefined && i === chosenIdx) b.classList.add('chosen');
+    }
+  }
+  function applyState(st) {
+    if (lockedOut) return;
+    document.getElementById('pTeamTitle').textContent = '📱 ' + (st.team_name || (team === 'blue' ? 'ĐỘI XANH' : 'ĐỘI ĐỎ'));
+    document.getElementById('pScoreInfo').textContent = `${st.blue_score} - ${st.red_score}`;
+    const tb = document.getElementById('pTimerBox');
+    tb.textContent = `⏱ ${st.time_left}s`;
+    tb.className = (st.phase === 'playing' && st.time_left <= 5) ? 'phone-timer-pill urgent' : 'phone-timer-pill';
+
+    const qInfo = document.getElementById('pQInfo');
+    const sb = document.getElementById('pStatusBox');
+    if (st.q_index !== localChosenQ) { localChosenQ = -1; localChoice = null; }
+    const myChoice = (st.my_choice !== null && st.my_choice !== undefined) ? st.my_choice : localChoice;
+
+    if (st.phase === 'ready') {
+      qInfo.textContent = `Tổng ${st.q_total} câu`;
+      sb.textContent = '✅ Đã kết nối! Chờ giáo viên bấm BẮT ĐẦU...';
+      setButtons(false, null, null);
+    } else if (st.phase === 'playing') {
+      qInfo.textContent = `Câu ${st.q_index}/${st.q_total}`;
+      if (myChoice !== null) {
+        sb.textContent = `🔒 Đã chốt đáp án ${LETTERS[myChoice]}! Chờ hết giờ...`;
+        setButtons(false, myChoice, null);
+      } else {
+        sb.textContent = '⚡ Chạm chọn đáp án A, B, C hoặc D!';
+        setButtons(!sending, null, null);
+      }
+    } else if (st.phase === 'revealed') {
+      qInfo.textContent = `Câu ${st.q_index}/${st.q_total}`;
+      const ansChar = (st.correct_idx !== null && st.correct_idx !== undefined) ? LETTERS[st.correct_idx] : '?';
+      if (myChoice === st.correct_idx) sb.textContent = `🎉 Chính xác! Đáp án đúng là ${ansChar}`;
+      else if (myChoice !== null) sb.textContent = `❌ Bạn chọn ${LETTERS[myChoice]} — Đáp án đúng là ${ansChar}`;
+      else sb.textContent = `⏰ Hết giờ! Đáp án đúng là ${ansChar}`;
+      setButtons(false, myChoice, st.correct_idx);
+    } else {
+      qInfo.textContent = 'Kết thúc';
+      sb.textContent = '🏆 Trận đấu đã kết thúc! Xem kết quả trên màn hình lớn.';
+      setButtons(false, null, null);
+    }
+  }
+
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('pb' + i).addEventListener('click', () => {
+      if (lockedOut || sending || !conn || !conn.open) return;
+      sending = true;
+      localChoice = i;
+      setButtons(false, i, null);
+      conn.send({ type: 'answer', team, session, device_id: devId, choice: i });
+      document.getElementById('pStatusBox').textContent = `🔒 Đã chốt đáp án ${LETTERS[i]}! Chờ hết giờ...`;
+      setTimeout(() => { sending = false; }, 250);
+    });
+  }
+
+  if (!room || typeof Peer === 'undefined') {
+    showError('Lỗi kết nối', 'Thiếu mã phòng hoặc không tải được PeerJS.');
+    return;
+  }
+  const peer = new Peer();
+  peer.on('open', () => {
+    conn = peer.connect(`keoco-${room}`, { reliable: true });
+    conn.on('open', () => {
+      conn.send({ type: 'claim', team, session, device_id: devId });
+    });
+    conn.on('data', (msg) => {
+      if (!msg) return;
+      if (msg.type === 'claim_result' && !msg.ok) showError('Từ chối kết nối', msg.error || 'Không thể tham gia đội này.');
+      else if (msg.type === 'kicked') showError('Đã ngắt kết nối', msg.reason || 'Giáo viên đã đổi điện thoại hoặc tạo ván mới.');
+      else if (msg.type === 'answer_ack' && msg.ok) localChosenQ = msg.q_index;
+      else if (msg.type === 'state') applyState(msg);
+    });
+    conn.on('close', () => {
+      if (!lockedOut) showError('Mất kết nối', 'Đã ngắt kết nối với máy tính giáo viên. Hãy quét lại mã QR.');
+    });
+  });
+  peer.on('error', () => {
+    if (!lockedOut) showError('Lỗi mạng', 'Không tìm thấy phòng chơi của giáo viên. Kiểm tra lại kết nối mạng.');
+  });
+}
+
+/* ============================================================================
+   11. HOST APPLICATION MAIN CONTROLLER
+   ============================================================================ */
+function startHostMode() {
+  document.getElementById('hostApp').classList.remove('hidden');
+  preloadAllSprites();
+
+  const sound = new SoundManager();
+  const tugRenderer = new TugOfWarRenderer(document.getElementById('tugCanvas'));
+  const celebRenderer = new CelebrationRenderer(document.getElementById('celebrationCanvas'));
+
+  let studentRoster = [];
+  let blueMembers = [], redMembers = [];
+  let shuffleTimer = null, shuffleStepsLeft = 0;
+
+  let questions = [];
+  let currentQIdx = 0;
+  let timePerQ = 15, timeLeft = 15;
+  let roundStartTs = 0, roundActive = false;
+  let countdownTimer = null;
+
+  let blueChoice = null, blueTime = null, redChoice = null, redTime = null;
+  let blueScore = 0, redScore = 0, drawCount = 0;
+
+  let qFontScale = 100, qImgScale = 100;
+  let solFontScale = 100, solImgScale = 100;
+
+  const peerHost = new HostPeerManager(
+    () => refreshQrUI(),
+    (team, choiceIdx) => onTeamChoose(team, choiceIdx, true)
+  );
+
+  // Helpers
+  const getTeamNames = () => [
+    document.getElementById('inputBlueName').value.trim() || 'ĐỘI XANH',
+    document.getElementById('inputRedName').value.trim() || 'ĐỘI ĐỎ'
+  ];
+
+  function updateResponsiveLayout() {
+    const area = document.getElementById('questionScrollArea');
+    const w = Math.max(320, area.clientWidth || 800);
+    const h = Math.max(240, area.clientHeight || 420);
+    const bf = Math.max(15, Math.min(32, Math.min(w * 0.0225, h * 0.048)));
+    const ff = Math.max(12, Math.min(46, bf * (qFontScale / 100)));
+    const bi = Math.max(105, Math.min(280, h * 0.34));
+    const fi = Math.max(65, Math.min(480, bi * (qImgScale / 100)));
+    const root = document.documentElement.style;
+    root.setProperty('--font-size', ff.toFixed(1) + 'px');
+    root.setProperty('--img-h', fi.toFixed(0) + 'px');
+    root.setProperty('--img-scale', (fi / 168.0).toFixed(3));
+
+    const sff = Math.max(12, Math.min(44, 20 * (solFontScale / 100)));
+    const sfi = Math.max(65, Math.min(420, 168 * (solImgScale / 100)));
+    root.setProperty('--sol-font-size', sff.toFixed(1) + 'px');
+    root.setProperty('--sol-img-h', sfi.toFixed(0) + 'px');
+    root.setProperty('--sol-img-scale', (sfi / 168.0).toFixed(3));
+  }
+  window.addEventListener('resize', updateResponsiveLayout);
+
+  function renderQRInto(containerId, url, size, colorDark) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    el.title = url;
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(el, {
+        text: url,
+        width: size,
+        height: size,
+        colorDark: colorDark,
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      el.textContent = 'Không tải được QR';
+    }
+  }
+
+  function refreshQrUI() {
+    const [bn, rn] = getTeamNames();
+    const bo = peerHost.isConnected('blue'), ro = peerHost.isConnected('red');
+    const bUrl = peerHost.getJoinUrl('blue'), rUrl = peerHost.getJoinUrl('red');
+
+    // Ready Screen QRs
+    document.getElementById('readyQrBlueTitle').textContent = `📱 ${bn}`;
+    document.getElementById('readyQrRedTitle').textContent = `📱 ${rn}`;
+    renderQRInto('readyQrBlueBox', bUrl, 130, '#1D4ED8');
+    renderQRInto('readyQrRedBox', rUrl, 130, '#DC2626');
+
+    const bSt = document.getElementById('readyQrBlueStatus');
+    bSt.innerHTML = bo ? '✅ Đã nối<br>(1/1)' : '⏳ Chờ quét<br>(0/1)';
+    bSt.className = 'qr-status' + (bo ? ' connected' : '');
+    document.getElementById('btnKickBlueReady').disabled = !bo;
+
+    const rSt = document.getElementById('readyQrRedStatus');
+    rSt.innerHTML = ro ? '✅ Đã nối<br>(1/1)' : '⏳ Chờ quét<br>(0/1)';
+    rSt.className = 'qr-status' + (ro ? ' connected' : '');
+    document.getElementById('btnKickRedReady').disabled = !ro;
+
+    // Modal QRs
+    document.getElementById('modalQrBlueTitle').textContent = `📱 ${bn}`;
+    document.getElementById('modalQrRedTitle').textContent = `📱 ${rn}`;
+    renderQRInto('modalQrBlueBox', bUrl, 200, '#1D4ED8');
+    renderQRInto('modalQrRedBox', rUrl, 200, '#DC2626');
+
+    const mbSt = document.getElementById('modalQrBlueStatus');
+    mbSt.textContent = bo ? '✅ Đã kết nối (1/1)' : '⏳ Chờ quét mã (0/1)';
+    mbSt.className = 'qr-status' + (bo ? ' connected' : '');
+    document.getElementById('btnKickBlueModal').disabled = !bo;
+
+    const mrSt = document.getElementById('modalQrRedStatus');
+    mrSt.textContent = ro ? '✅ Đã kết nối (1/1)' : '⏳ Chờ quét mã (0/1)';
+    mrSt.className = 'qr-status' + (ro ? ' connected' : '');
+    document.getElementById('btnKickRedModal').disabled = !ro;
+
+    if (location.protocol === 'file:') {
+      document.getElementById('phoneModalNote').textContent =
+        '⚠️ Bạn đang mở file trực tiếp (file://). Hãy đưa index.html lên GitHub Pages để học sinh quét mã QR kết nối điện thoại!';
+    }
+
+    // Team Panel Badges
+    const bp = document.getElementById('lblBluePhoneBadge');
+    bp.textContent = bo ? '📱 Đã nối ĐT (1/1)' : '📱 Chưa nối ĐT';
+    bp.className = 'team-phone-badge' + (bo ? ' connected' : '');
+    const rp = document.getElementById('lblRedPhoneBadge');
+    rp.textContent = ro ? '📱 Đã nối ĐT (1/1)' : '📱 Chưa nối ĐT';
+    rp.className = 'team-phone-badge' + (ro ? ' connected' : '');
+
+    // Top Header Phone Button
+    const cnt = (bo ? 1 : 0) + (ro ? 1 : 0);
+    const btnP = document.getElementById('btnPhoneDialog');
+    btnP.textContent = `📱 ĐT: ${cnt}/2`;
+    btnP.className = 'hdr-phone-btn' + (cnt === 2 ? ' full' : '');
+  }
+
+  function syncRemoteState(phase) {
+    const [bn, rn] = getTeamNames();
+    const cIdx = (phase === 'revealed' && questions.length) ? questions[currentQIdx].correct : null;
+    peerHost.updateState({
+      phase,
+      q_index: questions.length ? currentQIdx + 1 : 0,
+      q_total: questions.length,
+      time_left: timeLeft,
+      blue_name: bn,
+      red_name: rn,
+      blue_choice: blueChoice,
+      red_choice: redChoice,
+      correct_idx: cIdx,
+      blue_score: blueScore,
+      red_score: redScore
+    });
+  }
+
+  // ---- Setup Page Events ----
+  const latexEditor = document.getElementById('latexEditor');
+  function updateQuestionCount() {
+    const qs = parseExQuestions(latexEditor.value);
+    const lbl = document.getElementById('lblQCount');
+    if (qs.length > 0) {
+      lbl.textContent = `✅ Đã nhận diện hợp lệ: ${qs.length} câu hỏi.`;
+      lbl.style.color = '#15803D';
+    } else {
+      lbl.textContent = 'Chưa nhận diện được câu hỏi hợp lệ nào.';
+      lbl.style.color = '#DC2626';
+    }
+  }
+  latexEditor.addEventListener('input', updateQuestionCount);
+
+  document.getElementById('btnOpenTex').addEventListener('click', () => document.getElementById('fileTexInput').click());
+  document.getElementById('fileTexInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { latexEditor.value = reader.result; updateQuestionCount(); };
+    reader.readAsText(file, 'UTF-8');
+    e.target.value = '';
+  });
+
+  document.getElementById('btnInsertSample').addEventListener('click', () => {
+    latexEditor.value = SAMPLE_LATEX_DE;
+    updateQuestionCount();
+  });
+
+  document.getElementById('chkRandomTeams').addEventListener('change', (e) => {
+    document.getElementById('inputTeamSize').disabled = !e.target.checked;
+  });
+
+  document.getElementById('btnSampleExcel').addEventListener('click', downloadSampleExcel);
+  document.getElementById('btnImportExcel').addEventListener('click', () => document.getElementById('fileExcelInput').click());
+  document.getElementById('fileExcelInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const ext = file.name.split('.').pop().toLowerCase();
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        let rows = [];
+        if (ext === 'xlsx' && typeof XLSX !== 'undefined') {
+          const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        } else {
+          const txt = typeof reader.result === 'string' ? reader.result : new TextDecoder('utf-8').decode(reader.result);
+          rows = txt.split(/\r?\n/).filter(l => l.trim()).map(l => ext === 'csv' ? l.split(',') : [l.trim()]);
+        }
+        const students = extractNamesFromRows(rows);
+        if (!students.length) {
+          showModalMessage('Không đọc được học sinh', 'Không tìm thấy tên học sinh hợp lệ trong file.\nHãy bấm "Tải Excel mẫu" để xem đúng định dạng.');
+          return;
+        }
+        studentRoster = students;
+        document.getElementById('chkRandomTeams').checked = true;
+        const sizeIn = document.getElementById('inputTeamSize');
+        sizeIn.disabled = false;
+        const maxPerTeam = Math.max(1, Math.floor(students.length / 2));
+        if (parseInt(sizeIn.value, 10) > maxPerTeam) sizeIn.value = maxPerTeam;
+        document.getElementById('btnPreviewRoster').classList.remove('hidden');
+        const stLbl = document.getElementById('lblRosterStatus');
+        stLbl.textContent = `✅ Đã nạp ${students.length} HS`;
+        stLbl.style.color = '#15803D';
+      } catch (err) {
+        showModalMessage('Lỗi đọc file', String(err));
+      }
+    };
+    if (ext === 'xlsx') reader.readAsArrayBuffer(file);
+    else reader.readAsText(file, 'UTF-8');
+    e.target.value = '';
+  });
+
+  document.getElementById('btnPreviewRoster').addEventListener('click', () => {
+    document.getElementById('rosterModalTitle').textContent = `📋 Tổng số: ${studentRoster.length} học sinh`;
+    const list = document.getElementById('rosterModalList');
+    list.innerHTML = studentRoster.map((name, i) => `<div>${i + 1}. ${escapeHtmlMathSafe(name)}</div>`).join('');
+    document.getElementById('rosterModal').classList.remove('hidden');
+  });
+  document.getElementById('btnCloseRosterModal').addEventListener('click', () => {
+    document.getElementById('rosterModal').classList.add('hidden');
+  });
+
+  // ---- Random Team Roster ----
+  function pickRandomMembers() {
+    const enabled = document.getElementById('chkRandomTeams').checked;
+    if (!enabled || studentRoster.length < 2) { blueMembers = []; redMembers = []; return; }
+    const perTeam = Math.min(parseInt(document.getElementById('inputTeamSize').value, 10) || 1, Math.floor(studentRoster.length / 2));
+    const pool = [...studentRoster];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    blueMembers = pool.slice(0, perTeam);
+    redMembers = pool.slice(perTeam, perTeam * 2);
+  }
+
+  function updateRosterCards() {
+    const [bn, rn] = getTeamNames();
+    const show = document.getElementById('chkRandomTeams').checked && blueMembers.length > 0 && redMembers.length > 0;
+    document.getElementById('readyRosterBlue').classList.toggle('hidden', !show);
+    document.getElementById('readyRosterRed').classList.toggle('hidden', !show);
+    document.getElementById('btnRerollTeams').classList.toggle('hidden', !show);
+    if (show) {
+      document.getElementById('readyRosterBlueTitle').textContent = `👥 ${bn} (${blueMembers.length} HS)`;
+      document.getElementById('readyRosterRedTitle').textContent = `👥 ${rn} (${redMembers.length} HS)`;
+      document.getElementById('readyRosterBlueList').innerHTML = blueMembers.map((n, i) => `<div class="roster-item blue">${i + 1}. ${escapeHtmlMathSafe(n)}</div>`).join('');
+      document.getElementById('readyRosterRedList').innerHTML = redMembers.map((n, i) => `<div class="roster-item red">${i + 1}. ${escapeHtmlMathSafe(n)}</div>`).join('');
+    }
+  }
+
+  document.getElementById('btnRerollTeams').addEventListener('click', () => {
+    if (!document.getElementById('chkRandomTeams').checked || studentRoster.length < 2) return;
+    shuffleStepsLeft = 10;
+    document.getElementById('btnRerollTeams').disabled = true;
+    clearInterval(shuffleTimer);
+    shuffleTimer = setInterval(() => {
+      pickRandomMembers();
+      updateRosterCards();
+      shuffleStepsLeft--;
+      if (shuffleStepsLeft <= 0) {
+        clearInterval(shuffleTimer);
+        document.getElementById('btnRerollTeams').disabled = false;
+      }
+    }, 55);
+  });
+
+  // ---- Start New Game ----
+  document.getElementById('btnStartGame').addEventListener('click', () => {
+    const qs = parseExQuestions(latexEditor.value);
+    if (!qs.length) {
+      showModalMessage('Thiếu câu hỏi', 'Vui lòng nhập ít nhất 1 câu hỏi LaTeX hợp lệ (hoặc bấm "📝 Đề mẫu").');
+      return;
+    }
+    const randOn = document.getElementById('chkRandomTeams').checked;
+    if (randOn) {
+      if (studentRoster.length < 2) {
+        showModalMessage('Chưa đủ danh sách học sinh', 'Bạn đang bật chế độ chọn ngẫu nhiên nhưng chưa nhập danh sách lớp (tối thiểu 2 học sinh).');
+        return;
+      }
+      const perTeam = parseInt(document.getElementById('inputTeamSize').value, 10) || 1;
+      if (studentRoster.length < perTeam * 2) {
+        const maxEach = Math.floor(studentRoster.length / 2);
+        showModalMessage(
+          'Số lượng học sinh chưa đủ',
+          `Danh sách hiện có ${studentRoster.length} học sinh, chưa đủ ${perTeam * 2} em (${perTeam} HS/đội).\nTự động giảm xuống ${maxEach} HS/đội và tiếp tục?`,
+          true,
+          () => {
+            document.getElementById('inputTeamSize').value = maxEach;
+            launchGame(qs);
+          }
+        );
+        return;
+      }
+    }
+    launchGame(qs);
+  });
+
+  function launchGame(qs) {
+    questions = qs.map(q => ({
+      ...q,
+      q_html: latexToHtmlBody(q.question),
+      opts_html: q.options.map(opt => latexToHtmlBody(opt)),
+      sol_html: q.solution ? latexToHtmlBody(q.solution) : ''
+    }));
+    timePerQ = Math.max(5, Math.min(300, parseInt(document.getElementById('inputTime').value, 10) || 15));
+    peerHost.newSession();
+    prepareReadyScreen();
+  }
+
+  function showScreen(name) {
+    document.getElementById('setupPage').classList.toggle('hidden', name !== 'setup');
+    document.getElementById('gamePage').classList.toggle('hidden', name !== 'game');
+    document.getElementById('celebrationPage').classList.toggle('hidden', name !== 'celebration');
+    if (name === 'game') tugRenderer.start(); else tugRenderer.stop();
+    if (name !== 'celebration') celebRenderer.stop();
+  }
+
+  function setTeamButtonsEnabled(team, enabled) {
+    document.querySelectorAll(`.team-ans-btn[data-team="${team}"]`).forEach(b => { b.disabled = !enabled; });
+  }
+
+  function updateScoreLabel() {
+    const [bn, rn] = getTeamNames();
+    document.getElementById('lblLiveScore').innerHTML =
+      `🏆 ${escapeHtmlMathSafe(bn)} <span class="score-nums">${blueScore} - ${redScore}</span> ${escapeHtmlMathSafe(rn)}`;
+  }
+
+  function updateTimerDisplay() {
+    const el = document.getElementById('lblTimer');
+    el.textContent = `⏱  ${timeLeft}s`;
+    el.className = (roundActive && timeLeft <= 5) ? 'hdr-timer urgent' : 'hdr-timer';
+  }
+
+  function setResultBanner(text, colorHex = '#1E3A8A') {
+    const el = document.getElementById('lblResultBanner');
+    el.textContent = text;
+    el.style.color = colorHex;
+  }
+
+  function prepareReadyScreen() {
+    clearInterval(countdownTimer); clearInterval(shuffleTimer);
+    roundActive = false;
+    currentQIdx = blueScore = redScore = drawCount = 0;
+    blueChoice = blueTime = redChoice = redTime = null;
+    timeLeft = timePerQ;
+
+    const [bn, rn] = getTeamNames();
+    document.getElementById('lblBluePanelName').textContent = bn;
+    document.getElementById('lblRedPanelName').textContent = rn;
+    tugRenderer.reset(questions.length, bn, rn);
+    updateScoreLabel();
+    updateTimerDisplay();
+
+    pickRandomMembers();
+    updateRosterCards();
+
+    document.getElementById('lblProgress').textContent = `Tổng: ${questions.length} câu  ❯`;
+    document.getElementById('lblReadyVs').innerHTML =
+      `<span style="color:#1D4ED8;">${escapeHtmlMathSafe(bn)}</span> &nbsp;<span style="color:#64748B;">VS</span>&nbsp; <span style="color:#DC2626;">${escapeHtmlMathSafe(rn)}</span>`;
+    document.getElementById('lblReadyInfo').textContent = `📋 ${questions.length} câu hỏi   •   ⏱ ${timePerQ} giây/câu`;
+
+    setTeamButtonsEnabled('blue', false);
+    setTeamButtonsEnabled('red', false);
+    document.getElementById('lblBlueStatus').textContent = 'Sẵn sàng!';
+    document.getElementById('lblRedStatus').textContent = 'Sẵn sàng!';
+    document.getElementById('btnEndEarly').disabled = true;
+    document.getElementById('btnSolution').classList.add('hidden');
+    document.getElementById('btnNextQ').classList.add('hidden');
+    setResultBanner('Hai đội kiểm tra danh sách thành viên, quét mã QR (nếu dùng ĐT) rồi bấm BẮT ĐẦU!', '#1E3A8A');
+
+    document.getElementById('readyView').classList.remove('hidden');
+    document.getElementById('questionView').classList.add('hidden');
+    showScreen('game');
+    syncRemoteState('ready');
+    refreshQrUI();
+  }
+
+  document.getElementById('btnBeginMatch').addEventListener('click', () => {
+    clearInterval(shuffleTimer);
+    document.getElementById('btnRerollTeams').disabled = false;
+    if (questions.length) {
+      document.getElementById('readyView').classList.add('hidden');
+      document.getElementById('questionView').classList.remove('hidden');
+      updateResponsiveLayout();
+      loadQuestion(0);
+    }
+  });
+
+  function renderQuestionHtml(q, revealCorrect = false) {
+    const letters = ['A', 'B', 'C', 'D'];
+    const cards = q.opts_html.map((oh, i) => {
+      const ok = revealCorrect && i === q.correct;
+      return `<div class="${ok ? 'opt-card correct' : 'opt-card'}"><div class="opt-badge">${letters[i]}</div><div class="opt-text">${oh}</div>${ok ? '<div class="check-mark">✓</div>' : ''}</div>`;
+    }).join('');
+    const area = document.getElementById('questionScrollArea');
+    area.innerHTML = `<div class="q-card"><div class="q-banner-wrap"><div class="q-banner"><span>📖</span><span>Câu ${currentQIdx + 1}</span></div></div><div class="q-body-white">${q.q_html}</div><div class="options-wrap"><div class="options-grid">${cards}</div></div></div>`;
+    typesetElement(area);
+  }
+
+  function loadQuestion(idx) {
+    currentQIdx = idx;
+    const q = questions[idx];
+    blueChoice = blueTime = redChoice = redTime = null;
+    roundActive = true;
+    timeLeft = timePerQ;
+    roundStartTs = performance.now();
+
+    document.getElementById('lblProgress').textContent = `Câu ${idx + 1} / ${questions.length}  ❯`;
+    setResultBanner('2 đội chọn đáp án trên điện thoại hoặc chạm trực tiếp trên bảng!', '#1E3A8A');
+    document.getElementById('lblBlueStatus').textContent = '⏳ Đang suy nghĩ...';
+    document.getElementById('lblRedStatus').textContent = '⏳ Đang suy nghĩ...';
+    setTeamButtonsEnabled('blue', true);
+    setTeamButtonsEnabled('red', true);
+    document.getElementById('btnSolution').classList.add('hidden');
+    document.getElementById('btnNextQ').classList.add('hidden');
+    document.getElementById('btnEndEarly').disabled = false;
+
+    renderQuestionHtml(q, false);
+    updateTimerDisplay();
+    syncRemoteState('playing');
+    if (timeLeft >= 1 && timeLeft <= 5) sound.playTick(timeLeft);
+
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      syncRemoteState('playing');
+      if (timeLeft >= 1 && timeLeft <= 5) sound.playTick(timeLeft);
+      else if (timeLeft <= 0) {
+        sound.playTimeup();
+        finishRound();
+      }
+    }, 1000);
+  }
+
+  function onTeamChoose(team, choiceIdx, viaPhone = false) {
+    if (!roundActive) return;
+    const elapsed = Number(((performance.now() - roundStartTs) / 1000).toFixed(2));
+    const ic = viaPhone ? '📱' : '🔒';
+    if (team === 'blue' && blueChoice === null) {
+      blueChoice = choiceIdx; blueTime = elapsed;
+      setTeamButtonsEnabled('blue', false);
+      document.getElementById('lblBlueStatus').textContent = `${ic} Đã chốt (${elapsed}s)`;
+      syncRemoteState('playing');
+    } else if (team === 'red' && redChoice === null) {
+      redChoice = choiceIdx; redTime = elapsed;
+      setTeamButtonsEnabled('red', false);
+      document.getElementById('lblRedStatus').textContent = `${ic} Đã chốt (${elapsed}s)`;
+      syncRemoteState('playing');
+    }
+  }
+
+  function finishRound() {
+    if (!roundActive) return;
+    roundActive = false;
+    clearInterval(countdownTimer);
+    document.getElementById('btnEndEarly').disabled = true;
+    setTeamButtonsEnabled('blue', false);
+    setTeamButtonsEnabled('red', false);
+
+    const q = questions[currentQIdx];
+    const c = q.correct;
+    const letters = ['A', 'B', 'C', 'D'];
+    const [bn, rn] = getTeamNames();
+
+    document.getElementById('lblBlueStatus').textContent = blueChoice !== null ? `Chọn ${letters[blueChoice]} (${blueTime}s)` : '⊘ Không chọn';
+    document.getElementById('lblRedStatus').textContent = redChoice !== null ? `Chọn ${letters[redChoice]} (${redTime}s)` : '⊘ Không chọn';
+    renderQuestionHtml(q, true);
+
+    const bOk = blueChoice === c, rOk = redChoice === c;
+    if (bOk && !rOk) {
+      blueScore++; tugRenderer.shiftRope(-1);
+      setResultBanner(`✅ Đáp án ${letters[c]} — ${bn} THẮNG câu này!`, '#1D4ED8');
+    } else if (rOk && !bOk) {
+      redScore++; tugRenderer.shiftRope(1);
+      setResultBanner(`✅ Đáp án ${letters[c]} — ${rn} THẮNG câu này!`, '#DC2626');
+    } else if (bOk && rOk) {
+      if (blueTime <= redTime) {
+        blueScore++; tugRenderer.shiftRope(-1);
+        setResultBanner(`⚡ Cả 2 cùng đúng (${letters[c]}) — ${bn} nhanh hơn (${blueTime}s vs ${redTime}s)!`, '#1D4ED8');
+      } else {
+        redScore++; tugRenderer.shiftRope(1);
+        setResultBanner(`⚡ Cả 2 cùng đúng (${letters[c]}) — ${rn} nhanh hơn (${redTime}s vs ${blueTime}s)!`, '#DC2626');
+      }
+    } else {
+      drawCount++;
+      setResultBanner(`❌ Đáp án ${letters[c]} — Cả 2 đội chưa đúng, dây đứng im!`, '#1E3A8A');
+    }
+
+    updateScoreLabel();
+    syncRemoteState('revealed');
+    document.getElementById('btnSolution').classList.remove('hidden');
+    const btnNext = document.getElementById('btnNextQ');
+    btnNext.classList.remove('hidden');
+    btnNext.textContent = currentQIdx === questions.length - 1 ? '🏆 Xem kết quả' : 'Câu tiếp theo  ➜';
+  }
+
+  // ---- Wire up Arena & Modal Controls ----
+  document.querySelectorAll('.team-ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      onTeamChoose(btn.dataset.team, parseInt(btn.dataset.choice, 10), false);
+    });
+  });
+
+  document.getElementById('btnEndEarly').addEventListener('click', finishRound);
+  document.getElementById('btnNextQ').addEventListener('click', () => {
+    if (currentQIdx + 1 < questions.length) {
+      loadQuestion(currentQIdx + 1);
+    } else {
+      const [bn, rn] = getTeamNames();
+      syncRemoteState('finished');
+      showScreen('celebration');
+      celebRenderer.show(bn, rn, blueScore, redScore, drawCount);
+      sound.playVictory();
+    }
+  });
+
+  document.getElementById('btnSoundToggle').addEventListener('click', (e) => {
+    sound.enabled = !sound.enabled;
+    e.currentTarget.textContent = sound.enabled ? '🔊' : '🔇';
+  });
+
+  document.getElementById('btnBackSetup').addEventListener('click', () => {
+    clearInterval(countdownTimer); clearInterval(shuffleTimer);
+    roundActive = false;
+    syncRemoteState('finished');
+    showScreen('setup');
+  });
+
+  document.getElementById('btnCelebReplay').addEventListener('click', () => {
+    peerHost.newSession();
+    prepareReadyScreen();
+  });
+  document.getElementById('btnCelebExit').addEventListener('click', () => {
+    syncRemoteState('finished');
+    showScreen('setup');
+  });
+
+  // Phone Modal & Kick buttons
+  document.getElementById('btnPhoneDialog').addEventListener('click', () => {
+    refreshQrUI();
+    document.getElementById('phoneModal').classList.remove('hidden');
+  });
+  document.getElementById('btnClosePhoneModal').addEventListener('click', () => {
+    document.getElementById('phoneModal').classList.add('hidden');
+  });
+  document.getElementById('btnKickBlueReady').addEventListener('click', () => peerHost.kickTeam('blue'));
+  document.getElementById('btnKickRedReady').addEventListener('click', () => peerHost.kickTeam('red'));
+  document.getElementById('btnKickBlueModal').addEventListener('click', () => peerHost.kickTeam('blue'));
+  document.getElementById('btnKickRedModal').addEventListener('click', () => peerHost.kickTeam('red'));
+
+  // Solution Modal
+  document.getElementById('btnSolution').addEventListener('click', () => {
+    solFontScale = qFontScale; solImgScale = qImgScale;
+    document.getElementById('lblSolFontVal').textContent = `${solFontScale}%`;
+    document.getElementById('lblSolImgVal').textContent = `${solImgScale}%`;
+    updateResponsiveLayout();
+    const solHtml = questions[currentQIdx].sol_html || '<i>Câu hỏi này chưa có lời giải.</i>';
+    const body = document.getElementById('solutionBody');
+    body.innerHTML = solHtml;
+    document.getElementById('solutionModal').classList.remove('hidden');
+    typesetElement(body);
+  });
+  document.getElementById('btnCloseSolution').addEventListener('click', () => {
+    document.getElementById('solutionModal').classList.add('hidden');
+  });
+
+  // Zoom Bars
+  const applyQZoom = () => {
+    document.getElementById('lblQFontVal').textContent = `${qFontScale}%`;
+    document.getElementById('lblQImgVal').textContent = `${qImgScale}%`;
+    updateResponsiveLayout();
+  };
+  document.getElementById('btnQFontDec').addEventListener('click', () => { qFontScale = Math.max(60, qFontScale - 10); applyQZoom(); });
+  document.getElementById('btnQFontInc').addEventListener('click', () => { qFontScale = Math.min(180, qFontScale + 10); applyQZoom(); });
+  document.getElementById('btnQImgDec').addEventListener('click', () => { qImgScale = Math.max(50, qImgScale - 10); applyQZoom(); });
+  document.getElementById('btnQImgInc').addEventListener('click', () => { qImgScale = Math.min(200, qImgScale + 10); applyQZoom(); });
+  document.getElementById('btnQZoomReset').addEventListener('click', () => { qFontScale = 100; qImgScale = 100; applyQZoom(); });
+
+  const applySolZoom = () => {
+    document.getElementById('lblSolFontVal').textContent = `${solFontScale}%`;
+    document.getElementById('lblSolImgVal').textContent = `${solImgScale}%`;
+    updateResponsiveLayout();
+  };
+  document.getElementById('btnSolFontDec').addEventListener('click', () => { solFontScale = Math.max(60, solFontScale - 10); applySolZoom(); });
+  document.getElementById('btnSolFontInc').addEventListener('click', () => { solFontScale = Math.min(180, solFontScale + 10); applySolZoom(); });
+  document.getElementById('btnSolImgDec').addEventListener('click', () => { solImgScale = Math.max(50, solImgScale - 10); applySolZoom(); });
+  document.getElementById('btnSolImgInc').addEventListener('click', () => { solImgScale = Math.min(200, solImgScale + 10); applySolZoom(); });
+  document.getElementById('btnSolZoomReset').addEventListener('click', () => { solFontScale = 100; solImgScale = 100; applySolZoom(); });
+
+  showScreen('setup');
+}
+
+/* ============================================================================
+   12. ENTRY POINT
+   ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('role') === 'phone') {
+    startPhoneControllerMode(params);
+  } else {
+    startHostMode();
+  }
+});
+</script>
+</body>
+</html>
